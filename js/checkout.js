@@ -15,6 +15,13 @@ class Checkout {
 
     // Initialize checkout page
     init() {
+        // Demo preview of the order-placed (shankh) moment: checkout.html?preview=shankh
+        // Shows the success modal with a sample order — nothing is saved or sent.
+        if (new URLSearchParams(window.location.search).get('preview') === 'shankh') {
+            this.showOrderSuccess({ orderId: 'ORD-PREVIEW', total: 451, paymentMethod: 'Cash on Delivery', paymentId: null });
+            return;
+        }
+
         // Check if cart is empty
         if (this.cartItems.length === 0) {
             alert('Your cart is empty!');
@@ -79,7 +86,11 @@ class Checkout {
     attachEventListeners() {
         // Place order button
         const placeOrderBtn = document.getElementById('placeOrderBtn');
-        placeOrderBtn.addEventListener('click', () => this.handlePlaceOrder());
+        placeOrderBtn.addEventListener('click', () => {
+            // unlock audio inside the click so the shankh can sound once the order completes
+            if (window.Shankh) window.Shankh.unlock();
+            this.handlePlaceOrder();
+        });
 
         // Payment method selection
         const paymentMethodInputs = document.querySelectorAll('input[name="paymentMethod"]');
@@ -409,9 +420,10 @@ class Checkout {
     showOrderSuccess(order) {
         const successHTML = `
             <div class="order-success-overlay">
-                <div class="order-success-modal">
-                    <div class="success-icon">✅</div>
-                    <h2>Order Placed Successfully!</h2>
+                <div class="order-success-modal" role="dialog" aria-modal="true" aria-labelledby="orderSuccessTitle">
+                    ${window.Shankh ? window.Shankh.markup() : '<div class="success-icon">✅</div>'}
+                    <p class="success-shubh" lang="hi">॥ शुभ ॥</p>
+                    <h2 id="orderSuccessTitle">Order Placed Successfully!</h2>
                     <div class="success-details">
                         <p><strong>Order ID:</strong> ${order.orderId}</p>
                         ${order.paymentId ? `<p><strong>Payment ID:</strong> ${order.paymentId}</p>` : ''}
@@ -432,6 +444,8 @@ class Checkout {
         `;
 
         document.body.insertAdjacentHTML('beforeend', successHTML);
+        const overlay = document.body.lastElementChild;
+        if (window.Shankh) window.Shankh.wire(overlay);
     }
 
     // Mobile menu

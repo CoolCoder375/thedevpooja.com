@@ -22,6 +22,10 @@
       rel="stylesheet"
     />
     <link rel="icon" type="image/png" href="../images/logo.png" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/theme-mangal.css" />
+    <link rel="stylesheet" href="../css/cart-mangal.css" />
   </head>
   <body>
     <header class="header">
@@ -349,6 +353,9 @@
             allProductsToShow = baseProducts;
           }
 
+          // Show only one product per variant group
+          allProductsToShow = getUniqueProducts(allProductsToShow);
+
           renderProductsPage();
           renderPagination();
         }
@@ -383,6 +390,16 @@
             loadProducts(category);
           });
         });
+
+        // Deep link: products.html?category=incense pre-selects that filter
+        const requestedCategory = new URLSearchParams(window.location.search).get("category");
+        if (requestedCategory) {
+          const sel = '.filter-btn[data-category="' + CSS.escape(requestedCategory) + '"]';
+          const desktopBtn = document.querySelector(".desktop-filter-buttons " + sel);
+          const mobileBtn = document.querySelector(".mobile-filter-buttons " + sel);
+          if (desktopBtn) desktopBtn.click();
+          if (mobileBtn) mobileBtn.click();
+        }
 
         function renderProductsPage() {
           const totalProducts = allProductsToShow.length;

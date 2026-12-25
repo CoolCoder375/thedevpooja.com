@@ -473,3 +473,6 @@ body {
         padding: 0 15px;
     }
 }
+/* Hide the browser scrollbar site-wide (page still scrolls by wheel, touch, keys) */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar { display: none; width: 0; height: 0; }

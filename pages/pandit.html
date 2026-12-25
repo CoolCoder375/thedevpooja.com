@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Book a Pandit for home pooja ceremonies. Experienced Vedic priest for all rituals — Satyanarayan Katha, Griha Pravesh, Weddings, and more.">
+    <title>Book a Pandit | DevPooja</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/cart.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../images/logo.png">
+    <style>
+        /* opacity only: a transform on <body> would trap the fixed cart drawer
+           inside the page and cause a sideways scroll */
+        body { animation: fadeInPage 0.45s ease; }
+        @keyframes fadeInPage {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        main { padding-top: 100px; }
+
+        /* ── Hero ── */
+        .pandit-hero {
+            background:
+                url('../svg/hero-pattern.svg') center / 120px 120px repeat,
+                linear-gradient(160deg, #1a0800 0%, #5c1800 22%, #9e3500 50%, #d06200 75%, #f09010 100%);
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            position: relative;
+            padding: 60px 20px;
+        }
+        .pandit-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(255,220,80,0.14) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .pandit-hero-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+        }
+        .pandit-badge {
+            display: inline-block;
+            background: rgba(255,215,0,0.2);
+            border: 1.5px solid rgba(255,215,0,0.5);
+            color: #FFD700;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 1.2rem;
+        }
+        .pandit-hero-title {
+            font-size: 3.2rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+        }
+        .pandit-hero-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        .btn-saffron {
+            display: inline-block;
+            background: linear-gradient(135deg, #FF6B00, #FF9933);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 6px 20px rgba(255,100,0,0.45);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 2px solid rgba(255,215,0,0.5);
+        }
+        .btn-saffron:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255,100,0,0.6);
+        }
+
+        /* ── Gold divider ── */
+        .gold-divider {
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #FFD700, transparent);
+            margin: 0 auto 2.5rem;
+            border-radius: 2px;
+        }
+
+        /* ── Profile ── */
+        .pandit-profile {
+            padding: 80px 0;
+            background: #fffdf8;
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .profile-photo-wrap {
+            position: relative;
+            text-align: center;
+        }
+        .profile-photo {
+            width: 260px;
+            height: 320px;
+            background: linear-gradient(135deg, #f5e6d0, #ffe0b2);
+            border-radius: 20px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255,165,0,0.35);
+            box-shadow: 0 15px 40px rgba(180,80,0,0.18);
+            overflow: hidden;
+            font-size: 5rem;
+        }
+        .profile-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-photo-placeholder {
+            color: rgba(180,80,0,0.4);
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 20px;
+        }
+        .profile-info h2 {
+            font-size: 2.4rem;
+            color: #3d1100;
+            margin-bottom: 0.5rem;
+        }
+        .profile-tagline {
+            color: #C94B00;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        .profile-bio {
+            color: #555;
+            line-height: 1.85;
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .credential-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .chip {
+            background: linear-gradient(135deg, rgba(255,153,51,0.12), rgba(255,100,0,0.08));
+            border: 1.5px solid rgba(255,130,0,0.3);
+            color: #8B2500;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        /* ── Services ── */
+        .pandit-services {
+            padding: 80px 0;
+            background: linear-gradient(135deg, #fff8f0, #fffdf8);
+        }
+        .pandit-services .section-title { color: #3d1100; }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.8rem;
+        }
+        .service-card {
+            background: white;
+            border-radius: 18px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 8px 28px rgba(180,80,0,0.10);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .service-card:hover {
+            border-color: rgba(255,153,51,0.5);
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(180,80,0,0.16);
+        }
+        .service-icon {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .service-card h3 {
+            color: #3d1100;
+            font-size: 1.25rem;
+            margin-bottom: 0.6rem;
+        }
+        .service-card p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ── Pricing ── */
+        .pandit-pricing {
+            padding: 80px 0;
+            background: #3d1100;
+        }
+        .pandit-pricing .section-title { color: #FFD700; }
+        .pandit-pricing .gold-divider { background: linear-gradient(90deg, transparent, rgba(255,215,0,0.6), transparent); }
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.8rem;
+        }
+        .pricing-card {
+            background: rgba(255,255,255,0.06);
+            border: 1.5px solid rgba(255,215,0,0.25);
+            border-radius: 18px;
+            padding: 2.2rem 1.8rem;
+            text-align: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .pricing-card:hover {
+            background: rgba(255,255,255,0.10);
+            border-color: rgba(255,215,0,0.55);
+            transform: translateY(-5px);
+        }
+        .pricing-card.featured {
+            background: linear-gradient(135deg, rgba(255,153,51,0.25), rgba(255,100,0,0.15));
+            border-color: rgba(255,215,0,0.6);
+            position: relative;
+        }
+        .pricing-card.featured::before {
+            content: '⭐ Most Popular';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #FF6B00, #FF9933);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .pricing-name {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #FFD7A0;
+            margin-bottom: 0.5rem;
+        }
+        .pricing-price {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #FFD700;
+            margin-bottom: 0.3rem;
+        }
+        .pricing-note {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.55);
+            margin-bottom: 1.4rem;
+        }
+        .pricing-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 1.6rem;
+        }
+        .pricing-features li {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .pricing-features li::before { content: '✦ '; color: #FFD700; font-size: 0.7rem; }
+        .btn-book-service {
+            display: block;
+            background: linear-gradient(135deg, #FF6B00, #FF9933);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .btn-book-service:hover { filter: brightness(1.15); transform: translateY(-2px); }
+
+        /* ── Booking Form ── */
+        .pandit-booking {
+            padding: 80px 0;
+            background: #fffdf8;
+        }
+        .pandit-booking .section-title { color: #3d1100; }
+        .booking-wrapper {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(180,80,0,0.12);
+            border: 2px solid rgba(255,153,51,0.15);
+        }
+        .booking-intro {
+            text-align: center;
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+        .form-field {
+            margin-bottom: 1.4rem;
+        }
+        .form-field label {
+            display: block;
+            color: #3d1100;
+            font-weight: 600;
+            font-size: 0.92rem;
+            margin-bottom: 6px;
+        }
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e8d5c0;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            color: #333;
+            transition: border-color 0.3s ease;
+            background: #fffdf8;
+        }
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            outline: none;
+            border-color: #FF9933;
+            background: white;
+        }
+        .form-field textarea { resize: vertical; min-height: 110px; }
+        .btn-submit-booking {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #FF6B00, #FF9933);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(255,100,0,0.4);
+        }
+        .btn-submit-booking:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255,100,0,0.55);
+        }
+
+        /* ── Whatsapp CTA ── */
+        .wa-cta {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #f0e0cc;
+        }
+        .wa-cta p { color: #888; margin-bottom: 0.8rem; font-size: 0.95rem; }
+        .btn-whatsapp {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #25D366;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .btn-whatsapp:hover { background: #1ebe5d; transform: translateY(-2px); }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .pandit-hero-title { font-size: 2.2rem; }
+            .profile-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .profile-photo { width: 200px; height: 250px; }
+            .form-row { grid-template-columns: 1fr; }
+            .booking-wrapper { padding: 1.8rem; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme-mangal.css">
+    <link rel="stylesheet" href="../css/cart-mangal.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-logo">
+                <a href="../index.html">
+                    <img src="../images/logo.png" alt="The Devpooja" class="logo-img">
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="products.html" class="nav-link">Products</a></li>
+                <li><a href="about.html" class="nav-link">About</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- ── Hero ── -->
+        <section class="pandit-hero">
+            <div class="pandit-hero-inner">
+                <div class="pandit-badge">🕉 Certified Vedic Priest</div>
+                <h1 class="pandit-hero-title">Pandit [Brother's Name]</h1>
+                <!-- Update: replace [Brother's Name] with his actual name -->
+                <p class="pandit-hero-subtitle">Bringing Sacred Blessings &amp; Authentic Vedic Rituals to Your Home in Pune &amp; Beyond</p>
+                <a href="#book-now" class="btn-saffron">🙏 Book a Pooja</a>
+            </div>
+        </section>
+
+        <!-- ── Profile ── -->
+        <section class="pandit-profile">
+            <div class="container">
+                <div class="profile-grid">
+                    <div class="profile-photo-wrap">
+                        <div class="profile-photo">
+                            <!-- Update: replace the emoji below with an <img> tag pointing to his photo -->
+                            <div class="profile-photo-placeholder">
+                                🧘‍♂️<br><br>Add pandit's photo here
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h2>Pandit [Brother's Name]</h2>
+                        <!-- Update: replace name above -->
+                        <p class="profile-tagline">Experienced Vedic Pandit · Pune, Maharashtra</p>
+                        <p class="profile-bio">
+                            <!-- Update: replace with actual bio -->
+                            With deep roots in Vedic tradition and years of experience conducting sacred ceremonies,
+                            Pandit [Name] brings authenticity, devotion, and spiritual depth to every ritual.
+                            Trained in classical Sanskrit Vedic chanting, he specialises in performing traditional
+                            Hindu ceremonies with proper vidhi (methodology) and full mantra recitations,
+                            ensuring every pooja is conducted as prescribed in the Shastras.
+                        </p>
+                        <div class="credential-chips">
+                            <span class="chip">🎓 Vedic Training — [Institute Name]</span>
+                            <span class="chip">📍 Serving Pune &amp; Surrounding Areas</span>
+                            <span class="chip">🕉 Sanskrit Proficient</span>
+                            <span class="chip">✅ [X]+ Ceremonies Performed</span>
+                            <!-- Update: fill in actual credentials -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Services ── -->
+        <section class="pandit-services">
+            <div class="container">
+                <h2 class="section-title">Pooja Services Offered</h2>
+                <div class="gold-divider"></div>
+                <div class="services-grid">
+                    <div class="service-card">
+                        <span class="service-icon">🪔</span>
+                        <h3>Daily &amp; Occasion Pooja</h3>
+                        <p>Morning rituals, Abhishek, Aarti, and custom household poojas for auspicious occasions.</p>
+                    </div>
+                    <div class="service-card">
+                        <span class="service-icon">📖</span>
+                        <h3>Satyanarayan Katha</h3>
+                        <p>Full Satyanarayan Vrat Katha with proper vidhi, prasad, and katha recitation.</p>
+                    </div>
+                    <div class="service-card">
+                        <span class="service-icon">🏠</span>
+                        <h3>Griha Pravesh</h3>
+                        <p>House warming ceremony with Vastu Shanti, Navgraha Pooja, and Gau Puja.</p>
+                    </div>
+                    <div class="service-card">
+                        <span class="service-icon">💍</span>
+                        <h3>Vivah (Wedding) Ceremony</h3>
+                        <p>Complete Hindu wedding rituals — Ganesh Pooja, Saptapadi, Kanyadaan, and more.</p>
+                    </div>
+                    <div class="service-card">
+                        <span class="service-icon">👶</span>
+                        <h3>Naamkaran &amp; Annaprashan</h3>
+                        <p>Naming ceremony and first feeding ritual performed with traditional Vedic mantras.</p>
+                    </div>
+                    <div class="service-card">
+                        <span class="service-icon">🌿</span>
+                        <h3>Custom &amp; Festival Poojas</h3>
+                        <p>Navratri, Ganesh Chaturthi, Diwali Laxmi Pooja, and other festival ceremonies on request.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Pricing ── -->
+        <section class="pandit-pricing">
+            <div class="container">
+                <h2 class="section-title">Pricing</h2>
+                <div class="gold-divider"></div>
+                <div class="pricing-grid">
+                    <div class="pricing-card">
+                        <p class="pricing-name">Basic House Pooja</p>
+                        <p class="pricing-price">₹1,100</p>
+                        <p class="pricing-note">Approx. 1–2 hrs</p>
+                        <ul class="pricing-features">
+                            <li>Daily / occasion pooja</li>
+                            <li>Mantra recitation</li>
+                            <li>Aarti &amp; prasad guidance</li>
+                        </ul>
+                        <a href="#book-now" class="btn-book-service">Book Now</a>
+                    </div>
+                    <div class="pricing-card featured">
+                        <p class="pricing-name">Satyanarayan Katha</p>
+                        <p class="pricing-price">₹2,100</p>
+                        <p class="pricing-note">Approx. 3–4 hrs</p>
+                        <ul class="pricing-features">
+                            <li>Full katha recitation</li>
+                            <li>Navgraha havan</li>
+                            <li>Prasad &amp; samagri included</li>
+                        </ul>
+                        <a href="#book-now" class="btn-book-service">Book Now</a>
+                    </div>
+                    <div class="pricing-card">
+                        <p class="pricing-name">Griha Pravesh</p>
+                        <p class="pricing-price">₹5,100</p>
+                        <p class="pricing-note">Approx. 4–5 hrs</p>
+                        <ul class="pricing-features">
+                            <li>Vastu Shanti pooja</li>
+                            <li>Navgraha pooja</li>
+                            <li>Gau Puja &amp; Havan</li>
+                        </ul>
+                        <a href="#book-now" class="btn-book-service">Book Now</a>
+                    </div>
+                    <div class="pricing-card">
+                        <p class="pricing-name">Wedding Ceremony</p>
+                        <p class="pricing-price">₹11,000+</p>
+                        <p class="pricing-note">Full day — custom quote</p>
+                        <ul class="pricing-features">
+                            <li>Complete Vivah rituals</li>
+                            <li>Sanskrit mantras</li>
+                            <li>Contact for custom pricing</li>
+                        </ul>
+                        <a href="#book-now" class="btn-book-service">Enquire</a>
+                    </div>
+                </div>
+                <!-- Update: adjust prices to match actual rates -->
+            </div>
+        </section>
+
+        <!-- ── Booking Form ── -->
+        <section class="pandit-booking" id="book-now">
+            <div class="container">
+                <h2 class="section-title">Book a Pooja</h2>
+                <div class="gold-divider"></div>
+                <div class="booking-wrapper">
+                    <p class="booking-intro">
+                        Fill in your details and we'll confirm your booking within 24 hours.
+                        You can also reach us directly on WhatsApp for quicker response. 🙏
+                    </p>
+                    <form class="booking-form" id="bookingForm">
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="b-name">Your Name *</label>
+                                <input type="text" id="b-name" name="name" placeholder="Full name" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="b-phone">Phone Number *</label>
+                                <input type="tel" id="b-phone" name="phone" placeholder="+91 XXXXX XXXXX" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="b-email">Email</label>
+                                <input type="email" id="b-email" name="email" placeholder="you@example.com">
+                            </div>
+                            <div class="form-field">
+                                <label for="b-date">Preferred Date *</label>
+                                <input type="date" id="b-date" name="date" required>
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label for="b-pooja">Type of Pooja *</label>
+                            <select id="b-pooja" name="pooja" required>
+                                <option value="">Select a ceremony</option>
+                                <option value="daily-pooja">Daily / Occasion Pooja</option>
+                                <option value="satyanarayan">Satyanarayan Katha</option>
+                                <option value="griha-pravesh">Griha Pravesh</option>
+                                <option value="vivah">Vivah (Wedding) Ceremony</option>
+                                <option value="naamkaran">Naamkaran / Annaprashan</option>
+                                <option value="festival">Festival Pooja (Navratri, Diwali, etc.)</option>
+                                <option value="other">Other — specify below</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="b-address">Ceremony Address *</label>
+                            <input type="text" id="b-address" name="address" placeholder="Full address where ceremony will be held" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="b-message">Special Requests / Notes</label>
+                            <textarea id="b-message" name="message" placeholder="Any specific requirements, muhurat preferences, or additional info..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-submit-booking">🙏 Submit Booking Request</button>
+                    </form>
+                    <div class="wa-cta">
+                        <p>Prefer to chat directly?</p>
+                        <a href="https://wa.me/917057307300" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                            Message on WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <img src="../images/logo.png" alt="The Devpooja" class="footer-logo">
+                    <p>Your trusted source for authentic Hindu worship essentials.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="../index.html">Home</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="tel:+917057307300">+91 70573 07300</a></li>
+                        <li><a href="mailto:thedevpooja@gmail.com">thedevpooja@gmail.com</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 The DevPooja. All rights reserved. | Crafted with devotion 🙏 | Powered By Atharva</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/cart.js" defer></script>
+    <script defer>
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+        if (hamburger && navMenu) {
+            hamburger.addEventListener('click', () => {
+                hamburger.classList.toggle('active');
+                navMenu.classList.toggle('active');
+            });
+            document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navMenu.classList.remove('active');
+            }));
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = this.name.value;
+            alert(`Thank you, ${name}! Your booking request has been received. We will contact you within 24 hours to confirm. 🙏`);
+            this.reset();
+        });
+    </script>
+</body>
+</html>

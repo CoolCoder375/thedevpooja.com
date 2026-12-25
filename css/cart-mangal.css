@@ -1,0 +1,157 @@
+/* ==========================================================================
+   Mangal Toran — cart skin (floating button, drawer, items, toast)
+   Load AFTER cart.css (and after theme-mangal.css / home-mangal.css).
+   Self-contained: carries its own tokens so it works on every page.
+   ========================================================================== */
+
+.cart-float-btn, .cart-sidebar, .cart-notification, .cart-overlay {
+    --c-ink: #1F3A36;
+    --c-ink-soft: #355550;
+    --c-muted: #56706B;
+    --c-cream: #F2F8F4;
+    --c-cream-2: #DCEEE5;
+    --c-gold: #C9A24D;
+    --c-gold-soft: #EBD49A;
+    --c-kumkum: #9E1B1F;
+    --c-kumkum-2: #B8131F;
+    --c-display: 'Cinzel', 'Crimson Text', serif;
+    --c-body: 'Nunito', system-ui, sans-serif;
+}
+
+/* ---------- Floating button ---------- */
+.cart-float-btn {
+    background: var(--c-gold);
+    border: 2px solid var(--c-ink);
+    box-shadow: 0 6px 18px rgba(20, 52, 48, .25);
+}
+.cart-float-btn:hover { box-shadow: 0 10px 26px rgba(20, 52, 48, .32); }
+.cart-icon { filter: brightness(0) saturate(100%) invert(9%) sepia(22%) saturate(2400%) hue-rotate(10deg); } /* ink */
+.cart-badge { background: var(--c-kumkum-2); border-color: var(--c-cream); font-family: var(--c-body); }
+
+/* ---------- Drawer ---------- */
+.cart-overlay { background: rgba(20, 52, 48, .55); }
+.cart-sidebar {
+    background: var(--c-cream);
+    font-family: var(--c-body);
+    color: var(--c-ink);
+    border-left: 2px solid var(--c-ink);
+    box-shadow: -8px 0 30px rgba(20, 52, 48, .3);
+    transition: right .4s cubic-bezier(.22, .8, .3, 1);   /* no bounce past the edge */
+}
+/* parked off-screen: drop the shadow so it doesn't bleed onto the right edge */
+.cart-sidebar:not(.active) { box-shadow: none; }
+
+.cart-header {
+    position: relative;
+    background: var(--c-ink);
+    color: var(--c-gold-soft);
+    box-shadow: none;
+    padding: 1.25rem 1.5rem 1.6rem;
+}
+/* marigold & mango-leaf toran hanging under the header */
+.cart-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -9px;
+    height: 14px;
+    background:
+        radial-gradient(circle at 7px 5px, #F29A1F 4.5px, transparent 5px) 0 0 / 28px 14px repeat-x,
+        radial-gradient(ellipse 4px 6px at 21px 5px, #2E7D4F 98%, transparent) 0 0 / 28px 14px repeat-x;
+    pointer-events: none;
+    z-index: 1;
+}
+.cart-header h3 {
+    font-family: var(--c-display);
+    color: var(--c-gold-soft);
+    letter-spacing: .04em;
+    font-size: 1.35rem;
+}
+.cart-close-btn {
+    background: transparent;
+    border: 1.5px solid rgba(235, 212, 154, .6);
+    color: var(--c-gold-soft);
+    font-size: 1.6rem;
+}
+.cart-close-btn:hover { background: rgba(235, 212, 154, .15); }
+
+.cart-items { padding: 1.4rem 1rem 1rem; }
+
+/* ---------- Empty state ---------- */
+.cart-empty { color: var(--c-muted); }
+.cart-empty-icon { opacity: .55; filter: sepia(1) saturate(2) hue-rotate(-10deg); }
+.cart-empty p { font-family: var(--c-display); color: var(--c-ink); }
+.cart-empty small { color: var(--c-muted); }
+
+/* ---------- Item card ---------- */
+.cart-item {
+    background: #fff;
+    border: 1.5px solid rgba(20, 52, 48, .18);
+    border-radius: 14px;
+    box-shadow: 0 3px 0 rgba(20, 52, 48, .08);
+}
+.cart-item:hover { border-color: var(--c-gold); box-shadow: 0 4px 14px rgba(212, 167, 44, .25); }
+.cart-item-image { background: var(--c-cream-2); border: 1px solid rgba(212, 167, 44, .5); border-radius: 10px; }
+.cart-item-details h4 { color: var(--c-ink); font-family: var(--c-body); font-weight: 800; }
+.cart-item-price { color: var(--c-muted); font-size: .95rem; font-weight: 700; }
+
+.cart-item-quantity { border: 1.5px solid var(--c-ink); border-radius: 999px; padding: 2px; gap: .25rem; background: var(--c-cream); }
+.qty-btn {
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--c-ink);
+}
+.qty-btn:hover { background: var(--c-gold-soft); }
+.qty-value { color: var(--c-ink); font-weight: 800; }
+
+.cart-item-subtotal { color: var(--c-kumkum); font-weight: 800; }
+.cart-item-remove { color: var(--c-kumkum); font-weight: 700; }
+.cart-item-remove:hover { background: rgba(158, 27, 31, .08); color: var(--c-kumkum-2); }
+
+/* ---------- Footer ---------- */
+.cart-footer {
+    background: var(--c-cream-2);
+    border-top: 2px dashed var(--c-gold);
+}
+.cart-total {
+    background: #fff;
+    border: 1.5px solid rgba(20, 52, 48, .18);
+    box-shadow: none;
+    border-radius: 12px;
+}
+.cart-total span:first-child { color: var(--c-ink); font-family: var(--c-display); }
+.cart-total-amount { color: var(--c-kumkum); font-family: var(--c-body); font-weight: 800; }
+
+.cart-checkout-btn,
+.cart-clear-btn { border-radius: 999px; font-family: var(--c-body); font-weight: 800; }
+.cart-checkout-btn {
+    background: var(--c-gold) !important;
+    color: var(--c-ink) !important;
+    border: 2px solid var(--c-ink) !important;
+    box-shadow: 0 3px 0 var(--c-ink);
+}
+.cart-checkout-btn:hover { background: var(--c-gold-soft) !important; }
+.cart-checkout-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--c-ink); }
+.cart-clear-btn {
+    background: transparent !important;
+    color: var(--c-ink-soft) !important;
+    border: 1.5px solid rgba(20, 52, 48, .35) !important;
+}
+.cart-clear-btn:hover { border-color: var(--c-kumkum) !important; color: var(--c-kumkum) !important; }
+
+/* ---------- "Added to cart" toast ---------- */
+.cart-notification {
+    background: var(--c-ink);
+    color: var(--c-gold-soft);
+    border: 1.5px solid var(--c-gold);
+    border-radius: 999px;
+    font-family: var(--c-body);
+    font-weight: 700;
+}
+.cart-notification::before { color: var(--c-gold); }
+
+@media (max-width: 768px) {
+    .cart-sidebar { border-left: 0; }
+}
