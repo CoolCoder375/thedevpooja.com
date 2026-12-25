@@ -279,3 +279,9 @@ input:focus, select:focus, textarea:focus {
     .sk-btn, .sk-stage.is-blowing .sk-svg { animation: none; }
     .sk-stage.is-blowing .sk-waves i { animation-iteration-count: 1; }
 }
+
+/* Checkout: Delhivery pincode serviceability hint */
+.pin-hint { display: block; min-height: 1.2em; margin-top: 6px; font-size: .82rem; font-weight: 700; color: var(--mt-muted, #56706B); }
+.pin-hint[data-state="ok"] { color: #2F6E66; }
+.pin-hint[data-state="warn"] { color: #B9853A; }
+.pin-hint[data-state="no"] { color: #B23A2E; }

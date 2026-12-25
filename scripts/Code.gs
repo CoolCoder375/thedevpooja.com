@@ -81,6 +81,9 @@ function doPost(e) {
       case 'whoami':
         result = { email: adminEmail, imgbb: !!PropertiesService.getScriptProperties().getProperty('IMGBB_API_KEY') };
         break;
+      case 'checkPincode':
+        result = checkPincode(requestData.pincode);   // Delhivery.gs
+        break;
       default:
         console.error('❌ Invalid action:', action);
         return createResponse(false, 'Invalid action: ' + action);
@@ -358,6 +361,22 @@ function reduceProductQuantity(productId, quantityToReduce) {
 }
 
 /**
+ * Order total from the Products sheet prices (ignores prices sent by the browser)
+ */
+function computeVerifiedTotal(items) {
+  const values = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME).getDataRange().getValues();
+  let total = 0;
+  for (const item of items) {
+    const row = values.find((r, i) => i >= DATA_START_ROW - 1 && r[COLUMNS.ID].toString() === item.id.toString());
+    if (!row) throw new Error('Product not found with ID: ' + item.id);
+    const qty = parseInt(item.quantity, 10);
+    if (!(qty > 0)) throw new Error('Invalid quantity for ' + item.id);
+    total += (Number(row[COLUMNS.PRICE]) || 0) * qty;
+  }
+  return Math.round(total * 100) / 100;
+}
+
+/**
  * Check if all items in order have sufficient quantity
  */
 function validateOrderQuantities(items) {
@@ -418,6 +437,13 @@ function addOrder(orderData) {
     }
     console.log('✅ All items have sufficient quantity');
 
+    // STEP 1b: never trust the browser's prices — the COD amount Delhivery
+    // collects comes from the Products sheet
+    const verifiedTotal = computeVerifiedTotal(orderData.items);
+    if (Math.abs(verifiedTotal - Number(orderData.total)) > 0.5) {
+      console.warn('Total mismatch: browser', orderData.total, 'sheet', verifiedTotal);
+    }
+
     // STEP 2: Reduce product quantities
     console.log('Reducing product quantities...');
     const quantityReductions = [];
@@ -474,7 +500,7 @@ function addOrder(orderData) {
       orderData.customer.email || '',
       orderData.deliveryAddress,
       itemsStr,
-      orderData.total,
+      verifiedTotal,
       orderData.paymentMethod,
       orderData.paymentId || '',
       orderData.status
@@ -490,12 +516,19 @@ function addOrder(orderData) {
     const lastRow = sheet.getLastRow();
     console.log('Sheet now has', lastRow, 'rows (including header)');
 
+    // STEP 4: book the shipment with Delhivery (Delhivery.gs). Never throws.
+    const ship = shipNewOrder(sheet, lastRow, orderData, verifiedTotal);
+
     console.log('=== addOrder SUCCESS ===');
 
     return {
       message: 'Order added successfully',
       orderId: orderData.orderId,
       rowNumber: lastRow,
+      total: verifiedTotal,
+      awb: ship.awb,
+      trackingUrl: dlvTrackingUrl(ship.awb),
+      shippingStatus: ship.status,
       quantityReductions: quantityReductions
     };
 
