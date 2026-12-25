@@ -3,337 +3,236 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="The DevPooja - Your one-stop destination for all Hindu worship essentials. Shop diyas, incense, idols and more.">
-    <meta name="keywords" content="pooja items, hindu worship, temple accessories, diyas, incense, religious items, mandir supplies">
+    <meta name="description" content="The DevPooja - Your one-stop destination for pooja samagri and Hindu worship essentials. Shop agarbatti, dhoop, diyas, idols, coconuts and more.">
+    <meta name="keywords" content="pooja samagri, pooja items, agarbatti, dhoop, hindu worship, diyas, incense, mandir supplies">
     <meta name="author" content="The DevPooja">
-    <title>The DevPooja | Hindu Worship Essentials</title>
+    <title>The DevPooja | Pooja Samagri &amp; Worship Essentials</title>
     <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/cart.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&family=Crimson+Text:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/home-mangal.css">
+    <link rel="stylesheet" href="css/cart-mangal.css">
+    <link rel="stylesheet" href="css/home-story.css">
     <link rel="icon" type="image/png" href="images/logo.png">
 </head>
-<body>
-    <header class="header">
-        <nav class="nav">
-            <div class="nav-logo">
-                <a href="index.html">
-                    <img src="images/logo.png" alt="The Devpooja" class="logo-img">
-                </a>
+<body class="mt-home ds-home"><!-- add "no-pandit" here to hide every Pandit Ji link -->
+    <script>document.documentElement.classList.add('ds-js');
+        // preview the (unapproved) Pandit Ji links locally: index.html?pandit
+        if (/[?&]pandit\b/.test(location.search)) document.body.classList.remove('no-pandit');</script>
+
+    <header class="mt-header ds-header is-dark" id="dsHeader">
+        <div class="mt-wrap mt-header-row">
+            <a class="mt-call" href="tel:+917057307300">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+                <span>+91 70573 07300</span>
+                <span class="mt-sr">Call us</span>
+            </a>
+
+            <a href="index.html" class="mt-brand">
+                <img src="images/logo.png" alt="The DevPooja">
+            </a>
+
+            <div class="mt-actions">
+                <button type="button" class="mt-icon-btn ds-sound" id="dsSound" aria-pressed="true" aria-label="Temple sounds on">
+                    <svg class="on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+                    <svg class="off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+                </button>
+                <button type="button" class="mt-icon-btn" id="mtCartBtn" aria-label="Open cart">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 13H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+                    <span class="mt-badge" id="mtCartBadge">0</span>
+                </button>
+                <button type="button" class="mt-icon-btn mt-menu-btn" id="mtMenuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mtNav">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
             </div>
-            <ul class="nav-menu">
-                <li><a href="index.html" class="nav-link active">Home</a></li>
-                <li><a href="pages/products.html" class="nav-link">Products</a></li>
-                <li><a href="pages/about.html" class="nav-link">About</a></li>
-                <li><a href="pages/contact.html" class="nav-link">Contact</a></li>
-            </ul>
-            <div class="hamburger">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
+        </div>
+
+        <nav class="mt-nav" id="mtNav" aria-label="Main">
+            <a href="index.html" class="is-active">Home</a>
+            <a href="pages/products.html">Shop All</a>
+            <a href="pages/products.html?category=incense">Agarbatti &amp; Dhoop</a>
+            <a href="pages/products.html?category=pooja-items">Pooja Samagri</a>
+            <a href="pages/products.html?category=diyas">Diyas &amp; Lamps</a>
+            <a href="pages/products.html?category=idols">Idols &amp; Murtis</a>
+            <a href="pages/pandit.html" class="js-pandit">Book Pandit Ji</a>
+            <a href="pages/about.html">Our Story</a>
+            <a href="pages/contact.html">Contact</a>
         </nav>
     </header>
 
     <main>
-        <section id="home" class="hero">
-            <div class="hero-overlay"></div>
-            <div class="hero-content">
-                <h1 class="hero-title">THE DEVPOOJA</h1>
-                <h2 class="hero-subtitle">Fragrance of Faith, From India to the World</h2>
-                <p class="hero-description">
-                    Discover sacred items for your spiritual journey. From traditional Diyas to Refreshing Dhoops, 
-                    find everything you need for authentic Hindu worship and devotion.
-                </p>
-                <div class="hero-buttons">
-                    <a href="#products" class="btn btn-primary">Shop Now</a>
-                    <a href="#about" class="btn btn-secondary">Learn More</a>
+        <!-- ============ STORY: Dev → Pooja (scroll-driven) ============ -->
+        <section class="ds-story" id="home" aria-label="DevPooja: the pooja of the Dev">
+            <div class="ds-stage" id="dsStage">
+                <div class="ds-bg-dark" aria-hidden="true"></div>
+                <div class="ds-bg-light" id="dsLight" aria-hidden="true"></div>
+                <!-- painted scenery: elephants guard Ganesh ji, cows greet the thali -->
+                <div class="ds-deco ds-deco--dev" aria-hidden="true">
+                    <img class="d-arch" src="images/story/bg-arch.webp" alt="" decoding="async">
+                    <img class="d-palm d-l" src="images/story/bg-palm.webp" alt="" decoding="async">
+                    <img class="d-palm d-r" src="images/story/bg-palm.webp" alt="" decoding="async">
+                    <img class="d-eleph d-l" src="images/story/bg-elephant.webp" alt="" decoding="async">
+                    <img class="d-eleph d-r" src="images/story/bg-elephant.webp" alt="" decoding="async">
+                    <img class="d-lotus d-l" src="images/story/bg-lotus.webp" alt="" decoding="async">
+                    <img class="d-lotus d-r" src="images/story/bg-lotus.webp" alt="" decoding="async">
                 </div>
+                <div class="ds-deco ds-deco--pooja" aria-hidden="true">
+                    <img class="d-palm d-l" src="images/story/bg-palm.webp" alt="" loading="lazy" decoding="async">
+                    <img class="d-palm d-r" src="images/story/bg-palm.webp" alt="" loading="lazy" decoding="async">
+                    <img class="d-peacock d-l" src="images/story/bg-peacock.webp" alt="" loading="lazy" decoding="async">
+                    <img class="d-peacock d-r" src="images/story/bg-peacock.webp" alt="" loading="lazy" decoding="async">
+                    <img class="d-cow d-l" src="images/story/bg-cow.webp" alt="" loading="lazy" decoding="async">
+                    <img class="d-cow d-r" src="images/story/bg-cow.webp" alt="" loading="lazy" decoding="async">
+                    <span class="d-border"></span>
+                </div>
+                <div class="ds-rays" id="dsRays" aria-hidden="true"></div>
+                <canvas class="ds-dust" id="dsDust" aria-hidden="true"></canvas>
+
+                <!-- Scene 1: Shri Ganesh ji and the diya -->
+                <div class="ds-intro">
+                    <div class="ds-intro-copy" id="dsIntroCopy">
+                        <p class="ds-shloka" lang="hi">॥ श्री गणेशाय नमः ॥</p>
+                        <h1 class="ds-title"><span lang="hi">देवपूजा</span><small>The DevPooja · pooja of the Dev</small></h1>
+                    </div>
+
+                    <button type="button" class="ds-dev" id="dsDev" aria-label="Shri Ganesh ji: tap for a blessing">
+                        <span class="ds-medal" aria-hidden="true"></span>
+                        <span class="ds-mandala" aria-hidden="true"></span>
+                        <span class="ds-glow" aria-hidden="true"></span>
+                        <span class="ds-art">
+                            <img class="ds-ganesh-img" src="images/story/ganesh.webp" srcset="images/story/ganesh-sm.webp 297w, images/story/ganesh.webp 1019w" sizes="(max-width: 640px) 80vw, 560px" width="1019" height="1100" alt="Shri Ganesh ji" fetchpriority="high" decoding="async">
+                            <svg class="ds-diya-svg" viewBox="292 432 90 86" aria-hidden="true">
+                              <defs><linearGradient id="gClay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8642A"/><stop offset="1" stop-color="#6E2A0B"/></linearGradient><radialGradient id="gFlame" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".45" stop-color="#FFC542"/><stop offset="1" stop-color="#FF7A12"/></radialGradient></defs>
+                              <g class="ds-diya">
+                                <path d="M298 494 C300 511 356 513 363 496 L376 487 L357 491 C347 485 309 485 298 494 Z" fill="url(#gClay)" stroke="#E8C268" stroke-width="2"/>
+                                <path d="M304 494 C316 490 344 490 356 493" fill="none" stroke="#2A1206" stroke-width="2" opacity=".6"/>
+                                <g class="ds-flame">
+                                  <path d="M370 446 C359 462 359 478 370 487 C381 478 381 462 370 446 Z" fill="url(#gFlame)"/>
+                                  <path d="M370 461 C365 470 365 479 370 484 C375 479 375 470 370 461 Z" fill="#FFF7D6"/>
+                                </g>
+                              </g>
+                            </svg>
+                        </span>
+                    </button>
+
+                    <button type="button" class="ds-hint" id="dsHint"><span>Scroll to begin the pooja</span><i aria-hidden="true"></i></button>
+                </div>
+
+                <!-- Scene 2: the pooja thali = shop by category -->
+                <div class="ds-thali-block" id="thali">
+                    <div class="ds-thali-head" id="dsThaliHead">
+                        <span class="ds-kicker" lang="hi">पूजा की थाली</span>
+                        <h2 class="ds-thali-title">Prepare your thali</h2>
+                        <p class="ds-thali-sub">Tap any samagri to shop it</p>
+                    </div>
+                    <div class="ds-thali" id="dsThali">
+                        <img class="ds-plate" src="images/story/thali-plate.webp" width="1200" height="988" alt="" loading="lazy" decoding="async">
+                        <a class="ds-item ds-item--agarbatti" href="pages/products.html?category=incense" style="left:50%;top:27%;--w:11%;--depth:0.88;z-index:27;--i:0">
+                            <span class="ds-item-art"><img src="images/story/thali-agarbatti.webp" alt="" loading="lazy" decoding="async"></span>
+                            <span class="ds-item-label"><b>Agarbatti</b><i lang="hi">अगरबत्ती</i></span>
+                        </a>
+                        <a class="ds-item ds-item--diya" href="pages/products.html?category=diyas" style="left:74%;top:39%;--w:17%;--depth:0.88;z-index:39;--i:1">
+                            <span class="ds-item-art"><img src="images/story/thali-diya.webp" alt="" loading="lazy" decoding="async"></span>
+                            <span class="ds-item-label"><b>Diya</b><i lang="hi">दीया</i></span>
+                        </a>
+                        <a class="ds-item ds-item--camphor" href="pages/products.html?category=pooja-items" style="left:74%;top:64%;--w:15%;--depth:1;z-index:64;--i:2">
+                            <span class="ds-item-art"><img src="images/story/thali-camphor.webp" alt="" loading="lazy" decoding="async"></span>
+                            <span class="ds-item-label"><b>Camphor</b><i lang="hi">कपूर</i></span>
+                        </a>
+                        <a class="ds-item ds-item--coconut" href="pages/products.html?category=coconuts" style="left:50%;top:77%;--w:18%;--depth:1;z-index:77;--i:3">
+                            <span class="ds-item-art"><img src="images/story/thali-coconut.webp" alt="" loading="lazy" decoding="async"></span>
+                            <span class="ds-item-label"><b>Coconut</b><i lang="hi">श्रीफल</i></span>
+                        </a>
+                        <a class="ds-item ds-item--kumkum" href="pages/products.html?category=pooja-items" style="left:26%;top:64%;--w:25%;--depth:1;z-index:64;--i:4">
+                            <span class="ds-item-art"><img src="images/story/thali-kumkum-haldi.webp" alt="" loading="lazy" decoding="async"></span>
+                            <span class="ds-item-label"><b>Kumkum &amp; Haldi</b><i lang="hi">कुमकुम · हल्दी</i></span>
+                        </a>
+                        <a class="ds-item ds-item--murti" href="pages/products.html?category=idols" style="left:26%;top:39%;--w:16%;--depth:0.88;z-index:39;--i:5">
+                            <span class="ds-item-art"><img src="images/story/thali-murti.webp" alt="" loading="lazy" decoding="async"></span>
+                            <span class="ds-item-label"><b>Idols &amp; Murtis</b><i lang="hi">मूर्ति</i></span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Scene 2: Pandit ji beside the thali (hidden by body.no-pandit until the page is approved) -->
+                <a class="ds-pandit js-pandit" id="dsPandit" href="pages/pandit.html" tabindex="-1" aria-label="Book Pandit Ji for your pooja">
+                    <span class="ds-pandit-glow" aria-hidden="true"></span>
+                    <span class="ds-pandit-fig">
+                        <img src="images/story/pandit-seated.webp" width="583" height="760" alt="" loading="lazy" decoding="async">
+                        <span class="ds-pandit-ring" aria-hidden="true"></span>
+                    </span>
+                    <span class="ds-pandit-label"><b>Book Pandit Ji</b><i lang="hi">पंडित जी बुलाएँ</i></span>
+                </a>
             </div>
         </section>
 
-        <section class="featured-categories">
-            <div class="container">
-                <h2 class="section-title">Sacred Collections</h2>
-                <div class="swiper categories-swiper">
-                    <div class="swiper-wrapper">
-                        <div class="swiper-slide">
-                            <div class="category-card">
-                                <div class="category-icon">🪔</div>
-                                <h3>Diyas & Lamps</h3>
-                                <p>Traditional oil lamps and decorative diyas for festivals and daily worship</p>
-                                <a href="#" class="category-link">Explore</a>
-                            </div>
-                        </div>
-                        <div class="swiper-slide">
-                            <div class="category-card">
-                                <div class="category-icon">🕉</div>
-                                <h3>Idols & Statues</h3>
-                                <p>Brass, marble, and wooden deity idols for your home mandir</p>
-                                <a href="#" class="category-link">Explore</a>
-                            </div>
-                        </div>
-                        <div class="swiper-slide">
-                            <div class="category-card">
-                                <div class="category-icon">🌿</div>
-                                <h3>Incense & Dhoop</h3>
-                                <p>Premium incense sticks, dhoop, camphor, and aromatic worship essentials</p>
-                                <a href="#" class="category-link">Explore</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-button-next"></div>
-                    <div class="swiper-button-prev"></div>
-                    <div class="swiper-pagination"></div>
+        <!-- ============ BEST SELLING ============ -->
+        <section id="products" class="mt-best" aria-labelledby="bestTitle">
+            <div class="mt-wrap">
+                <div class="mt-head">
+                    <span class="mt-kicker" lang="hi">लोकप्रिय</span>
+                    <h2 class="mt-title" id="bestTitle">Best Selling</h2>
+                    <div class="mt-divider" aria-hidden="true"><svg width="28" height="20" viewBox="0 0 24 18" fill="none" stroke="#D4A72C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11c0 3 4 5 9 5s9-2 9-5H3z"/><path d="M12 10c-1.6-1.6-1.6-3.6 0-6.5 1.6 2.9 1.6 4.9 0 6.5z" fill="#F7A21B"/></svg></div>
                 </div>
+                <div class="mt-prod-grid" id="featured-products">
+                    <div class="mt-skeleton" aria-hidden="true"></div>
+                    <div class="mt-skeleton" aria-hidden="true"></div>
+                    <div class="mt-skeleton" aria-hidden="true"></div>
+                    <div class="mt-skeleton" aria-hidden="true"></div>
+                </div>
+                <div class="mt-center"><a href="pages/products.html" class="mt-btn mt-btn--dark">View all pooja samagri</a></div>
             </div>
         </section>
 
-        <section id="products" class="products">
-            <div class="container">
-                <h2 class="section-title">Featured Products</h2>
-                <div class="swiper products-swiper">
-                    <div class="swiper-wrapper" id="featured-products">
-                        <!-- Products will be loaded dynamically by JavaScript -->
-                    </div>
-                    <div class="swiper-button-next"></div>
-                    <div class="swiper-button-prev"></div>
-                    <div class="swiper-pagination"></div>
+        <!-- ============ REVIEWS ============ -->
+        <section id="reviews" class="mt-reviews" aria-labelledby="reviewTitle">
+            <div class="mt-wrap">
+                <div class="mt-head">
+                    <span class="mt-kicker" lang="hi">भक्तों के अनुभव</span>
+                    <h2 class="mt-title" id="reviewTitle">What our customers say</h2>
                 </div>
-            </div>
-        </section>
-
-        <section id="about" class="about">
-            <div class="container">
-                <div class="about-hero">
-                    <div class="about-slogan">
-                        <h2 class="slogan-text">🌸 "Fragrance of Faith, From India to the World." 🌸</h2>
-                    </div>
-                </div>
-
-                <div class="about-content">
-                    <div class="about-section">
-                        <h2 class="section-title">About The DevPooja</h2>
-                        <p class="about-description">
-                            The Devpooja is a Maharashtra-based export company dedicated to bringing India's spiritual traditions to the world. We specialize in incense sticks, worship materials, coconuts, and more. Every product is crafted with devotion and care, ensuring it carries the fragrance and purity of Indian tradition. Our mission is not just to sell products but to share the cultural richness of India with global markets.
-                        </p>
-                    </div>
-
-                    <div class="mission-vision-grid">
-                        <div class="mission-vision-card">
-                            <div class="card-icon">🎯</div>
-                            <h3>Our Mission</h3>
-                            <p>To deliver authentic, high-quality incense and worship essentials from Maharashtra to the world, spreading the essence of devotion, purity, and tradition across global markets.</p>
-                        </div>
-                        
-                        <div class="mission-vision-card">
-                            <div class="card-icon">👁️</div>
-                            <h3>Our Vision</h3>
-                            <p>To become a trusted global brand that represents India's spiritual heritage, making The Devpooja a household name for incense and worship products worldwide.</p>
-                        </div>
-                    </div>
-
-                    <div class="values-section">
-                        <h3 class="values-title">Our Core Values</h3>
-                        <div class="values-grid">
-                            <div class="value-item">
-                                <div class="value-icon">✨</div>
-                                <h4>Purity</h4>
-                                <p>Every product reflects authenticity and spiritual significance.</p>
-                            </div>
-                            <div class="value-item">
-                                <div class="value-icon">🏆</div>
-                                <h4>Quality</h4>
-                                <p>We ensure excellence in every detail.</p>
-                            </div>
-                            <div class="value-item">
-                                <div class="value-icon">💡</div>
-                                <h4>Innovation</h4>
-                                <p>Blending tradition with modern needs.</p>
-                            </div>
-                            <div class="value-item">
-                                <div class="value-icon">🤝</div>
-                                <h4>Commitment</h4>
-                                <p>On-time delivery and reliable service.</p>
-                            </div>
-                            <div class="value-item">
-                                <div class="value-icon">❤️</div>
-                                <h4>Customer First</h4>
-                                <p>Building long-term, trust-based relationships.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="what-we-do-section">
-                        <h3>What We Do</h3>
-                        <p>We export high-quality incense sticks, worship materials, coconuts, and other devotional essentials. The Devpooja supports global distributors, retailers, and wholesale buyers with consistent quality, professional packaging, and reliable supply. Our goal is to help partners grow their businesses while promoting Indian heritage.</p>
-                        
-                        <div class="services-grid">
-                            <div class="service-item">
-                                <div class="service-icon">🌿</div>
-                                <h4>Incense & Incense Sticks</h4>
-                                <p>Wide range of natural fragrances</p>
-                            </div>
-                            <div class="service-item">
-                                <div class="service-icon">🪔</div>
-                                <h4>Worship Materials</h4>
-                                <p>Diyas, kumkum, haldi, and puja samagri</p>
-                            </div>
-                            <div class="service-item">
-                                <div class="service-icon">🥥</div>
-                                <h4>Coconut Supply</h4>
-                                <p>Premium quality coconuts for religious use</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="why-choose-section">
-                        <h3>Why Choose Us</h3>
-                        <div class="features">
-                            <div class="feature">
-                                <div class="feature-icon">🇮🇳</div>
-                                <div class="feature-text">
-                                    <h4>Authentic Indian Products</h4>
-                                    <p>100% Made in Maharashtra</p>
-                                </div>
-                            </div>
-                            <div class="feature">
-                                <div class="feature-icon">✅</div>
-                                <div class="feature-text">
-                                    <h4>Trusted Quality</h4>
-                                    <p>Each product undergoes strict quality checks</p>
-                                </div>
-                            </div>
-                            <div class="feature">
-                                <div class="feature-icon">🌍</div>
-                                <div class="feature-text">
-                                    <h4>Global Reach</h4>
-                                    <p>Serving clients across multiple countries</p>
-                                </div>
-                            </div>
-                            <div class="feature">
-                                <div class="feature-icon">🚚</div>
-                                <div class="feature-text">
-                                    <h4>Timely Delivery</h4>
-                                    <p>Professional shipping and logistics support</p>
-                                </div>
-                            </div>
-                            <div class="feature">
-                                <div class="feature-icon">🎯</div>
-                                <div class="feature-text">
-                                    <h4>Customer-Centric</h4>
-                                    <p>Tailor-made solutions for your market needs</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        
-        <!-- Reviews Section -->
-        <section id="reviews">
-            <!-- Elfsight Google Reviews | Untitled Google Reviews -->
-            <script src="https://elfsightcdn.com/platform.js" async></script>
-            <div class="elfsight-app-24f62ec8-e878-4b17-b040-2bf6cf343fd8" data-elfsight-app-lazy></div>
-        </section>
-
-        <section id="contact" class="contact">
-            <div class="container">
-                <h2 class="section-title">Contact Us</h2>
-                <div class="contact-content">
-                    <div class="contact-info">
-                        <h3>Get in Touch</h3>
-                        <p>Have questions about our products or need help with your order? We're here to help!</p>
-                        <div class="contact-methods">
-                            <div class="contact-method">
-                                <div class="contact-icon">📞</div>
-                                <div>
-                                    <h4>Phone</h4>
-                                    <p>+91 7057307300</p>
-                                </div>
-                            </div>
-                            <div class="contact-method">
-                                <div class="contact-icon">📧</div>
-                                <div>
-                                    <h4>Email</h4>
-                                    <p>thedevpooja@gmail.com</p>
-                                </div>
-                            </div>
-                            <div class="contact-method">
-                                <div class="contact-icon">📍</div>
-                                <div>
-                                    <h4>Address</h4>
-                                    <p>GW2R+CXW BLOCK-B<br>
-                                        Shop Number B5<br>
-                                        Shri Swami Samarth Nagar, Gadital, Hadapsar, Pune, Maharashtra - 411028</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <form class="contact-form">
-                        <h3>Send us a Message</h3>
-                        <div class="form-group">
-                            <input type="text" name="name" placeholder="Your Name *" required>
-                        </div>
-                        <div class="form-group">
-                            <input type="email" name="email" placeholder="Your Email *" required>
-                        </div>
-                        <div class="form-group">
-                            <input type="tel" name="phone" placeholder="Phone Number">
-                        </div>
-                        <div class="form-group">
-                            <select name="subject" required>
-                                <option value="">Select Subject *</option>
-                                <option value="product-inquiry">Product Inquiry</option>
-                                <option value="order-status">Order Status</option>
-                                <option value="wholesale">Wholesale Orders</option>
-                                <option value="custom-order">Custom Orders</option>
-                                <option value="general">General Question</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <textarea name="message" placeholder="Your Message *" rows="5" required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Send Message</button>
-                    </form>
-                </div>
+                <!-- Elfsight Google Reviews | Untitled Google Reviews -->
+                <script src="https://elfsightcdn.com/platform.js" async></script>
+                <div class="elfsight-app-24f62ec8-e878-4b17-b040-2bf6cf343fd8" data-elfsight-app-lazy></div>
             </div>
         </section>
     </main>
 
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <img src="images/logo.png" alt="The Devpooja" class="footer-logo">
-                    <p>Your trusted source for authentic Hindu worship essentials. Bringing devotion to your doorstep.</p>
+    <div class="mt-toran mt-toran--flip" aria-hidden="true"></div>
+    <footer class="mt-footer">
+        <div class="mt-wrap">
+            <div class="mt-footer-grid">
+                <div>
+                    <img src="images/logo.png" alt="The DevPooja" class="mt-footer-logo">
+                    <p>Fragrance of Faith, from India to the World. Your trusted source for authentic pooja samagri.</p>
                 </div>
-                <div class="footer-section">
-                    <h4>Quick Links</h4>
+                <div>
+                    <h4>Shop</h4>
                     <ul>
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="pages/products.html">Products</a></li>
-                        <li><a href="pages/about.html">About Us</a></li>
-                        <li><a href="pages/contact.html">Contact</a></li>
+                        <li><a href="pages/products.html?category=incense">Agarbatti &amp; Dhoop</a></li>
+                        <li><a href="pages/products.html?category=pooja-items">Pooja Samagri</a></li>
+                        <li><a href="pages/products.html?category=diyas">Diyas &amp; Lamps</a></li>
+                        <li><a href="pages/products.html?category=idols">Idols &amp; Murtis</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>The DevPooja</h4>
+                    <ul>
+                        <li><a href="pages/about.html">Our Story</a></li>
+                        <li class="js-pandit"><a href="pages/pandit.html">Book Pandit Ji</a></li>
+                        <li><a href="pages/contact.html">Contact &amp; 7-day returns</a></li>
                         <li><a href="pages/admin.html" class="adminHref">Admin</a></li>
                     </ul>
                 </div>
-                <div class="footer-section">
-                    <h4>Categories</h4>
+                <div>
+                    <h4>Reach us</h4>
                     <ul>
-                        <li><a href="pages/products.html">Diyas & Lamps</a></li>
-                        <li><a href="pages/products.html">Idols & Statues</a></li>
-                        <li><a href="pages/products.html">Incense & Dhoop</a></li>
-                    </ul>
-                </div>
-                <div class="footer-section">
-                    <h4>Customer Care</h4>
-                    <ul>
-                        <li><a href="#">7 day Return Policy</a></li>
+                        <li><a href="tel:+917057307300">+91 70573 07300</a></li>
+                        <li><a href="mailto:thedevpooja@gmail.com">thedevpooja@gmail.com</a></li>
+                        <li>Hadapsar, Pune 411028</li>
                     </ul>
                 </div>
             </div>
@@ -346,107 +245,118 @@
                 </div>
             </div>
 
-            <div class="footer-bottom">
-                <p>&copy; 2024 The DevPooja. All rights reserved. | Crafted with devotion 🙏 | Powered By Atharva</p>
+            <div class="mt-footer-bottom">
+                <p>&copy; 2026 The DevPooja. All rights reserved. | Crafted with devotion | Powered By Atharva</p>
             </div>
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script src="js/config.js"></script>
     <script src="js/analytics.js"></script>
     <script src="js/products.js" defer></script>
     <script src="js/cart.js" defer></script>
     <script defer>
-        // Mobile menu toggle
-        const hamburger = document.querySelector('.hamburger');
-        const navMenu = document.querySelector('.nav-menu');
-
-        if (hamburger && navMenu) {
-            hamburger.addEventListener('click', () => {
-                hamburger.classList.toggle('active');
-                navMenu.classList.toggle('active');
+        // ── Mangal Toran header: mobile menu ───────────────────────────
+        (function() {
+            var menuBtn = document.getElementById('mtMenuBtn');
+            var nav = document.getElementById('mtNav');
+            if (!menuBtn || !nav) return;
+            menuBtn.addEventListener('click', function() {
+                var open = nav.classList.toggle('is-open');
+                menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
             });
+            nav.querySelectorAll('a').forEach(function(a) {
+                a.addEventListener('click', function() {
+                    nav.classList.remove('is-open');
+                    menuBtn.setAttribute('aria-expanded', 'false');
+                });
+            });
+        })();
 
-            // Close mobile menu when clicking on a link
-            document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
-                hamburger.classList.remove('active');
-                navMenu.classList.remove('active');
-            }));
-        }
+        // ── Header cart button opens the existing cart sidebar ────────
+        (function() {
+            var btn = document.getElementById('mtCartBtn');
+            var badge = document.getElementById('mtCartBadge');
+            if (btn) {
+                btn.addEventListener('click', function() {
+                    var floatBtn = document.getElementById('cartFloatBtn');
+                    if (floatBtn) floatBtn.click();
+                });
+            }
+            // Mirror the floating cart badge count into the header badge
+            function syncBadge() {
+                var src = document.getElementById('cartBadge');
+                if (!src || !badge) return false;
+                var sync = function() {
+                    badge.textContent = src.textContent || '0';
+                    badge.style.display = (parseInt(src.textContent, 10) || 0) > 0 ? '' : 'none';
+                };
+                sync();
+                new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
+                return true;
+            }
+            if (!syncBadge()) {
+                var tries = 0;
+                var t = setInterval(function() { if (syncBadge() || ++tries > 40) clearInterval(t); }, 150);
+            }
+        })();
 
-        // Smooth scrolling for navigation links
+        // Smooth scrolling for in-page links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
+                const href = this.getAttribute('href');
+                if (href.length < 2) return;
+                const target = document.querySelector(href);
                 if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             });
         });
 
-        // Contact form submission
-        document.querySelector('.contact-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            alert('Thank you for your message! We will get back to you soon. 🙏');
-            this.reset();
-        });
 
-        // Initialize Swiper sliders
-        function initializeSwiper() {
-            // Categories Swiper
-            const categoriesSwiper = new Swiper('.categories-swiper', {
-                slidesPerView: 1,
-                spaceBetween: 20,
-                navigation: {
-                    nextEl: '.categories-swiper .swiper-button-next',
-                    prevEl: '.categories-swiper .swiper-button-prev',
-                },
-                pagination: {
-                    el: '.categories-swiper .swiper-pagination',
-                    clickable: true,
-                },
-                breakpoints: {
-                    768: {
-                        slidesPerView: 2,
-                        spaceBetween: 30,
-                    },
-                    1024: {
-                        slidesPerView: 3,
-                        spaceBetween: 28,
-                    }
-                }
-            });
-
-            // Products Swiper
-            const productsSwiper = new Swiper('.products-swiper', {
-                slidesPerView: 1,
-                spaceBetween: 20,
-                navigation: {
-                    nextEl: '.products-swiper .swiper-button-next',
-                    prevEl: '.products-swiper .swiper-button-prev',
-                },
-                pagination: {
-                    el: '.products-swiper .swiper-pagination',
-                    clickable: true,
-                },
-                breakpoints: {
-                    768: {
-                        slidesPerView: 2,
-                        spaceBetween: 30,
-                    },
-                    1024: {
-                        slidesPerView: 3,
-                        spaceBetween: 32,
-                    }
-                }
+        // ── Best Selling grid (Mangal Toran product cards) ─────────────
+        function mtEscape(str) {
+            return String(str == null ? '' : str).replace(/[&<>"']/g, function(c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
             });
         }
+
+        const MT_CATEGORY_LABELS = {
+            'incense': 'Agarbatti & Dhoop',
+            'garlands': 'Garlands & Flowers',
+            'idols': 'Idols & Murtis',
+            'diyas': 'Diyas & Lamps',
+            'pooja-items': 'Pooja Samagri',
+            'coconuts': 'Shrifal · Coconuts'
+        };
+
+        function renderMangalCard(product) {
+            const qty = parseInt(product.quantity) || 0;
+            const isOut = qty === 0;
+            const isLow = qty > 0 && qty <= 5;
+            const url = 'pages/product-detail.html?id=' + encodeURIComponent(product.id);
+            const name = mtEscape(product.name);
+            const cat = mtEscape(MT_CATEGORY_LABELS[product.category] || product.category || '');
+            const badge = isOut
+                ? '<div class="stock-badge out-of-stock">Out of Stock</div>'
+                : (isLow ? '<div class="stock-badge low-stock">Only ' + qty + ' left!</div>' : '');
+            const cta = isOut
+                ? '<button type="button" class="mt-card-cta" disabled><b>OUT OF STOCK</b><span>₹' + mtEscape(product.price) + '</span></button>'
+                : '<button type="button" class="mt-card-cta" onclick="addToCart(' + Number(product.id) + ')"><b>ADD TO CART</b><span>₹' + mtEscape(product.price) + '</span></button>';
+            return '' +
+                '<article class="mt-card' + (isOut ? ' out-of-stock' : '') + '" data-category="' + mtEscape(product.category) + '">' +
+                    badge +
+                    '<a class="mt-card-img" href="' + url + '"><img src="' + mtEscape(product.image) + '" alt="' + name + '" loading="lazy"></a>' +
+                    '<div class="mt-card-body">' +
+                        '<a class="mt-card-name" href="' + url + '">' + name + '</a>' +
+                        (cat ? '<span class="mt-card-cat">' + cat + '</span>' : '') +
+                        cta +
+                    '</div>' +
+                '</article>';
+        }
+
 
         // Load featured products when data is ready
         document.addEventListener('productsLoaded', function() {
@@ -457,13 +367,10 @@
                     product.featured === true || product.featured === 'TRUE' || product.featured === 'true'
                 );
 
-                // If no products are marked as featured, show first 6 as fallback
-                const displayProducts = featuredProducts.length > 0 ? featuredProducts : products.slice(0, 6);
+                // If no products are marked as featured, show the first 8 as fallback
+                const displayProducts = (featuredProducts.length > 0 ? featuredProducts : products).slice(0, 8);
 
-                featuredProductsContainer.innerHTML = displayProducts.map(renderFeaturedProductCard).join('');
-
-                // Initialize Swiper after products are loaded
-                setTimeout(initializeSwiper, 100);
+                featuredProductsContainer.innerHTML = displayProducts.map(renderMangalCard).join('');
             }
         });
 
@@ -514,6 +421,33 @@
         // Listen for updates from admin panel
         window.addEventListener('socialLinksUpdated', function(e) {
             loadSocialLinks();
+        });
+    </script>
+    <script src="js/home-story.js" defer></script>
+
+    <!-- Floating Pandit Button -->
+    <a href="pages/pandit.html" class="floating-pandit js-pandit" id="panditBtn" aria-label="Book a Pandit">
+        <div class="pandit-circle">
+            <img class="pandit-bust" src="images/story/pandit-bust.webp" width="300" height="317" alt="" loading="lazy" decoding="async">
+        </div>
+        <span class="pandit-label">Pandit Ji</span>
+    </a>
+
+    <!-- Page Transition Loader -->
+    <div class="page-loader" id="pageLoader">
+        <span class="loader-om">🕉</span>
+        <p class="loader-text">One moment...</p>
+        <div class="loader-dots">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('panditBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            var dest = this.href;
+            document.getElementById('pageLoader').classList.add('active');
+            setTimeout(function() { window.location.href = dest; }, 650);
         });
     </script>
 </body>

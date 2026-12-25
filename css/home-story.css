@@ -1,0 +1,782 @@
+/* ==========================================================================
+   DevPooja homepage: scroll story
+   Scene 1: Shri Ganesh ji + diya in a dark sanctum ("pooja of the Dev").
+   On scroll: Ganesh ji moves into a corner medallion, light floods in,
+   and a pooja thali appears, each samagri on it links to its category.
+
+   Default CSS = static stacked layout (no JS / reduced motion).
+   html.ds-js:not(.ds-static) = pinned, scroll-driven version.
+   JS (js/home-story.js) writes progress into CSS variables.
+   ========================================================================== */
+
+body.ds-home { --ds-head: 68px; }
+
+/* ---------- Header: fixed; transparent over the dark sanctum ---------- */
+.ds-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    background: rgba(255, 249, 238, .96);
+    box-shadow: 0 1px 0 rgba(20, 52, 48, .12), 0 6px 18px rgba(20, 52, 48, .08);
+    transition: background .45s ease, box-shadow .45s ease, color .45s ease;
+}
+.ds-header .mt-header-row { padding: 8px 0; min-height: var(--ds-head); }
+.ds-header .mt-brand img {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #F2F8F4;
+    padding: 3px;
+    box-shadow: 0 0 0 1.5px var(--mt-gold);
+}
+.ds-header .mt-call { min-height: 42px; }
+.ds-header .mt-menu-btn { display: inline-flex; }
+
+.ds-header.is-dark { background: transparent; box-shadow: none; }
+.ds-header.is-dark .mt-icon-btn { color: var(--mt-gold-soft); }
+.ds-header.is-dark .mt-icon-btn:hover { background: rgba(235, 212, 154, .12); }
+.ds-header.is-dark .mt-call {
+    background: rgba(235, 212, 154, .06);
+    border-color: rgba(235, 212, 154, .35);
+    color: var(--mt-gold-soft);
+}
+
+.ds-sound .off { display: none; }
+.ds-sound.is-off .on { display: none; }
+.ds-sound.is-off .off { display: block; }
+
+/* nav lives behind the menu button on every screen size */
+.ds-header .mt-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 10px 24px 18px;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    background: var(--mt-cream);
+    border-top: 1px solid rgba(20, 52, 48, .12);
+    border-bottom: 2px solid var(--mt-gold);
+    box-shadow: 0 16px 30px rgba(20, 52, 48, .18);
+}
+.ds-header .mt-nav.is-open { display: flex; }
+.ds-header .mt-nav a { padding: 11px 0; }
+
+/* ---------- Story: static base (stacked) ---------- */
+.ds-story { position: relative; }
+.ds-stage {
+    position: relative;
+    overflow: hidden;
+    color: var(--mt-gold-soft);
+    --light: 0;
+    --dark: 1;
+}
+.ds-bg-dark {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 72% 58% at 50% 58%, #2F6A62 0%, #1B4641 46%, #0F2B28 100%);
+}
+.ds-bg-light {
+    position: absolute;
+    inset: 0;
+    opacity: var(--light);
+    background:
+        radial-gradient(circle at 50% 55%, #F7FBF8 0%, #E4F2EB 52%, #C8E3D7 100%);
+}
+/* thin double gold-foil frame, like a pooja invitation card */
+.ds-bg-light::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--ds-head) + 10px);
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    border: 1.5px solid rgba(201, 162, 77, .75);
+    border-radius: 22px;
+    box-shadow: inset 0 0 0 5px rgba(247, 251, 248, 0), inset 0 0 0 6.5px rgba(201, 162, 77, .4);
+    pointer-events: none;
+}
+.ds-bg-light::after {   /* faint kolam dots */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(201, 162, 77, .32) 1.3px, transparent 1.9px) 0 0 / 28px 28px;
+    mask-image: radial-gradient(ellipse at 50% 55%, transparent 30%, #000 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 55%, transparent 30%, #000 75%);
+}
+.ds-rays {
+    position: absolute;
+    top: -6%;
+    left: 50%;
+    width: 160vmax;
+    height: 115%;
+    transform: translateX(-50%);
+    background: repeating-conic-gradient(from 150deg at 50% 0, rgba(235, 212, 154, .07) 0deg 3.5deg, transparent 3.5deg 11deg);
+    mask-image: radial-gradient(ellipse 45% 85% at 50% 0, #000 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 45% 85% at 50% 0, #000 10%, transparent 75%);
+    opacity: calc(var(--dark) * .9);
+    pointer-events: none;
+}
+.ds-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.ds-intro {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: calc(var(--ds-head) + 24px) 16px 28px;
+    text-align: center;
+}
+.ds-intro-copy { position: relative; z-index: 2; }
+.ds-shloka {
+    margin: 0 0 6px;
+    font-family: var(--mt-deva);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: .12em;
+    color: #E8C268;
+}
+.ds-title { margin: 0; line-height: 1.05; }
+.ds-title span {
+    display: block;
+    font-family: var(--mt-deva);
+    font-weight: 700;
+    font-size: clamp(44px, 7.4vw, 82px);
+    background: linear-gradient(180deg, #FFF1C2 0%, #F2C75C 55%, #B98420 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 22px rgba(255, 190, 90, .35));
+}
+.ds-title small {
+    display: block;
+    margin-top: 8px;
+    font-family: var(--mt-display);
+    font-size: clamp(11px, 1.3vw, 14px);
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: rgba(235, 212, 154, .78);
+}
+
+/* Ganesh ji box (square). Static: in flow. Animated: fixed + transformed by JS */
+.ds-dev {
+    --S: min(88vw, calc(100vh - 300px), 620px);
+    --e: 0;
+    --ring: 3px;
+    position: relative;
+    z-index: 3;
+    width: var(--S);
+    height: var(--S);
+    min-width: 220px;
+    min-height: 220px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transform-origin: 50% 50%;
+}
+.ds-dev:focus-visible { outline: 3px solid var(--mt-gold-soft); outline-offset: 6px; border-radius: 50%; }
+.ds-ganesh {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 16px rgba(255, 186, 84, .28));
+}
+.ds-medal {
+    position: absolute;
+    inset: 1%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 58%, #2F6A62 0%, #17403B 62%, #0F2B28 100%);
+    box-shadow: 0 0 0 var(--ring) var(--mt-gold), 0 calc(var(--ring) * 2) calc(var(--ring) * 6) rgba(20, 52, 48, .35);
+    opacity: clamp(0, calc(var(--e) * 2 - 0.7), 1);
+}
+.ds-mandala {
+    position: absolute;
+    inset: -16%;
+    border-radius: 50%;
+    transform: scale(var(--mscale, 1));
+    opacity: var(--mop, 1);
+    pointer-events: none;
+}
+.ds-mandala::before,
+.ds-mandala::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+}
+.ds-mandala::before {
+    background: repeating-conic-gradient(rgba(232, 194, 104, .30) 0deg 1.6deg, transparent 1.6deg 7.5deg);
+    mask-image: radial-gradient(circle, transparent 0 40%, #000 40.5% 42%, transparent 42.5% 55%, #000 56% 68%, transparent 71%);
+    -webkit-mask-image: radial-gradient(circle, transparent 0 40%, #000 40.5% 42%, transparent 42.5% 55%, #000 56% 68%, transparent 71%);
+    animation: dsSpin 90s linear infinite;
+}
+.ds-mandala::after {
+    inset: 15%;
+    border: 1px solid rgba(232, 194, 104, .35);
+    box-shadow: 0 0 0 14px rgba(232, 194, 104, .04), inset 0 0 60px rgba(255, 190, 90, .08);
+    animation: dsSpin 140s linear infinite reverse;
+}
+.ds-glow {
+    position: absolute;
+    left: 82.6%;
+    top: 91%;
+    width: 170%;
+    height: 170%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 204, 120, .5) 0%, rgba(255, 170, 70, .17) 16%, rgba(255, 150, 50, .05) 34%, transparent 56%);
+    mix-blend-mode: screen;
+    opacity: calc(.35 + var(--dark, 1) * .65);
+    animation: dsFlick 3.2s ease-in-out infinite;
+    will-change: transform;
+    pointer-events: none;
+}
+.ds-dev.is-blessing .ds-glow { animation: dsBless 1.4s ease-out; }
+
+.ds-flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: dsFlame 1.7s ease-in-out infinite alternate;
+}
+
+.ds-hint {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 0;
+    background: none;
+    color: rgba(235, 212, 154, .85);
+    font: 800 11px/1 var(--mt-body);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.ds-hint i {
+    width: 22px;
+    height: 34px;
+    border: 2px solid currentColor;
+    border-radius: 12px;
+    position: relative;
+}
+.ds-hint i::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 4px;
+    height: 7px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: currentColor;
+    animation: dsScrollDot 1.8s ease-in-out infinite;
+}
+
+/* ---------- Scene 2: the thali ---------- */
+.ds-thali-block {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 2.5vh, 26px);
+    padding: 64px 16px 72px;
+    background: radial-gradient(circle at 50% 55%, #F7FBF8 0%, #E4F2EB 52%, #C8E3D7 100%);
+    color: var(--mt-ink);
+}
+.ds-thali-head { text-align: center; }
+.ds-kicker {
+    display: block;
+    font-family: var(--mt-deva);
+    font-weight: 700;
+    font-size: 16px;
+    color: #2F6E66;
+}
+.ds-thali-title {
+    margin: 2px 0 4px;
+    font-family: var(--mt-display);
+    font-size: clamp(26px, 3.6vw, 44px);
+    color: var(--mt-ink);
+}
+.ds-thali-sub { margin: 0; color: var(--mt-muted); font-weight: 700; }
+
+.ds-thali {
+    position: relative;
+    width: min(86vw, 560px);
+    aspect-ratio: 1;
+}
+.ds-plate { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 20px 28px rgba(20, 52, 48, .32)); }
+
+.ds-item {
+    --pop: 1;
+    position: absolute;
+    width: 25%;
+    display: block;
+    text-decoration: none;
+    color: var(--mt-ink);
+    transform: translate(-50%, -50%) translateY(calc((1 - var(--pop)) * 26px)) scale(calc(.55 + .45 * var(--pop)));
+    opacity: clamp(0, var(--pop), 1);
+    -webkit-tap-highlight-color: transparent;
+}
+.ds-item-art {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transition: transform .35s cubic-bezier(.2, .9, .3, 1.3), filter .35s ease;
+}
+.ds-item-art::before {   /* soft glow that grows on hover */
+    content: "";
+    position: absolute;
+    inset: -8%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 249, 230, .75) 0%, rgba(255, 236, 180, .25) 45%, transparent 70%);
+    opacity: .55;
+    transition: opacity .35s ease, transform .35s ease;
+}
+.ds-item-art svg {
+    position: relative;
+    display: block;
+    width: 84%;
+    height: 84%;
+    margin: 8%;
+    overflow: visible;
+    filter: drop-shadow(0 5px 4px rgba(20, 52, 48, .35));
+}
+.ds-item-label {
+    position: absolute;
+    top: 90%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+    padding: 4px 11px 5px;
+    border-radius: 999px;
+    background: var(--mt-ink);
+    color: var(--mt-gold-soft);
+    white-space: nowrap;
+    line-height: 1.15;
+    box-shadow: 0 4px 10px rgba(20, 52, 48, .25);
+    transition: background .25s ease, color .25s ease;
+}
+.ds-item-label b { font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+.ds-item-label i { font-style: normal; font-family: var(--mt-deva); font-size: 10.5px; opacity: .85; }
+
+.ds-item:hover .ds-item-art,
+.ds-item:focus-visible .ds-item-art { transform: translateY(-9px) scale(1.12); }
+.ds-item:hover .ds-item-art::before,
+.ds-item:focus-visible .ds-item-art::before { opacity: 1; transform: scale(1.18); }
+.ds-item:hover .ds-item-label,
+.ds-item:focus-visible .ds-item-label { background: #2F6E66; color: #fff; }
+.ds-item:focus-visible { outline: none; }
+.ds-item:focus-visible .ds-item-art { outline: 3px solid #2F6E66; outline-offset: 2px; }
+
+.ds-smoke { animation: dsSmoke 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* section after the story */
+body.ds-home .mt-best { position: relative; z-index: 1; }
+
+/* ==========================================================================
+   Animated (pinned) version
+   ========================================================================== */
+.ds-js:not(.ds-static) .ds-story { height: 340vh; }
+.ds-js:not(.ds-static) .ds-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+.ds-js:not(.ds-static) .ds-intro { position: absolute; inset: 0; justify-content: space-between; }
+.ds-js:not(.ds-static) .ds-dev {
+    position: fixed;
+    z-index: 40;
+    left: 0;
+    right: 0;
+    top: calc(50vh - var(--S) / 2 + 58px);
+    margin: 0 auto;
+    will-change: transform;
+}
+.ds-js:not(.ds-static) .ds-thali-block {
+    position: absolute;
+    inset: 0;
+    padding: calc(var(--ds-head) + 18px) 16px 22px;
+    background: none;
+    pointer-events: none;
+}
+.ds-js:not(.ds-static) .ds-thali-block.is-live { pointer-events: auto; }
+.ds-js:not(.ds-static) .ds-thali { width: min(84vw, calc(100vh - 290px), 560px); will-change: transform, opacity; }
+.ds-js:not(.ds-static) .ds-thali-head { will-change: transform, opacity; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+    body.ds-home { --ds-head: 62px; }
+    .ds-header .mt-brand img { width: 46px; height: 46px; }
+    .ds-header .mt-call { padding: 0 11px; }
+    .ds-item-label { padding: 3px 8px 4px; }
+    .ds-item-label b { font-size: 10.5px; }
+    .ds-item-label i { font-size: 9.5px; }
+    /* keep the heading clear of the corner Ganesh medallion */
+    .ds-js:not(.ds-static) .ds-thali-block { padding-top: calc(var(--ds-head) + 78px); justify-content: flex-start; }
+    .ds-js:not(.ds-static) .ds-thali { width: min(88vw, calc(100vh - 330px)); }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes dsSpin { to { transform: rotate(360deg); } }
+@keyframes dsBreath { from { filter: brightness(.85); } to { filter: brightness(1.2); } }
+@keyframes dsFlame {
+    0%   { transform: rotate(-3deg) scaleY(.94); }
+    50%  { transform: rotate(2deg) scaleY(1.05); }
+    100% { transform: rotate(3.5deg) scaleY(.98); }
+}
+@keyframes dsFlick {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    30% { transform: translate(-50%, -50%) scale(1.05); }
+    55% { transform: translate(-50%, -50%) scale(.96); }
+    75% { transform: translate(-50%, -50%) scale(1.03); }
+}
+@keyframes dsBless {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    25% { transform: translate(-50%, -50%) scale(1.35); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes dsScrollDot {
+    0% { transform: translateY(0); opacity: 1; }
+    70% { transform: translateY(12px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 0; }
+}
+@keyframes dsSmoke {
+    0% { opacity: 0; transform: translateY(4px) scaleY(.8); }
+    40% { opacity: .75; }
+    100% { opacity: 0; transform: translateY(-8px) scaleY(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-rays, .ds-mandala::before, .ds-mandala::after, .ds-glow, .ds-flame, .ds-smoke, .ds-hint i::after { animation: none; }
+}
+
+/* ---------- Real Ganesh ji image + separate animated diya ---------- */
+.ds-ganesh-img {
+    position: absolute;
+    left: 50%;
+    bottom: 3%;
+    height: 90%;
+    width: auto;
+    max-width: none;
+    transform: translateX(-52%);
+    filter: drop-shadow(0 0 28px rgba(255, 186, 84, .32)) drop-shadow(0 12px 24px rgba(0, 0, 0, .45));
+    user-select: none;
+    -webkit-user-drag: none;
+}
+.ds-diya-svg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 19%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 0 14px rgba(255, 170, 60, .55));
+}
+.ds-dev .ds-glow { left: 88%; top: 90%; }
+/* Corner medallion: the art is clipped to the circle as Ganesh ji arrives,
+   and framed as a bust (crown to belly) so he reads clearly at 64-88px.
+   --e (0 → 1) is the move-to-corner progress written by home-story.js. */
+.ds-art {
+    position: absolute;
+    inset: 0;
+    clip-path: circle(calc(49% + (1 - var(--e)) * 60%) at 50% 50%);
+}
+.ds-ganesh-img {
+    transform-origin: 50% 30%;
+    transform: translateX(-52%) translateY(calc(var(--e) * 9%)) scale(calc(1 + var(--e) * .45));
+}
+.ds-diya-svg { opacity: clamp(0, calc(1 - var(--e) * 2.2), 1); }
+.ds-dev.is-cornered .ds-glow { opacity: 0; }
+
+/* ---------- Thali v2: painted plate (3/4 view) + item cut-outs ---------- */
+.ds-thali { aspect-ratio: 1200 / 988; width: min(90vw, 700px); }
+.ds-js:not(.ds-static) .ds-thali { width: min(90vw, calc((100vh - 270px) * 1.2), 720px); }
+img.ds-plate {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 22px 26px rgba(20, 52, 48, .35));
+}
+/* each item sits on the plate at its base point (left/top), back row a little smaller */
+.ds-item {
+    width: var(--w);
+    transform: translate(-50%, -88%) translateY(calc((1 - var(--pop)) * 26px)) scale(calc((.55 + .45 * var(--pop)) * var(--depth, 1)));
+    transform-origin: 50% 88%;
+}
+.ds-item-art { aspect-ratio: auto; border-radius: 0; }
+.ds-item-art::before { inset: 10% -10% -6%; }
+.ds-item-art img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 5px rgba(20, 52, 48, .4));
+}
+.ds-item-label { top: calc(100% - 4px); }
+@media (max-width: 640px) {
+    .ds-js:not(.ds-static) .ds-thali { width: min(96vw, calc((100vh - 300px) * 1.2)); }
+    .ds-item-label { padding: 2px 7px 3px; }
+    .ds-item-label b { font-size: 9.5px; }
+    .ds-item-label i { font-size: 8.5px; }
+}
+
+@media (max-width: 640px) {
+    .ds-bg-light::before { left: 10px; right: 10px; bottom: 10px; border-radius: 16px; }
+}
+
+/* ==========================================================================
+   Painted scenery (pichwai pieces in images/story/bg-*.webp)
+   Scene 1 (Dev): faint palace arch behind Ganesh ji, elephants, palms, lotus.
+   Scene 2 (Pooja): cows with calves, peacocks on domes, palms, gold jali.
+   --light (0 → 1, set by home-story.js) walks the elephants out and the
+   cows in. Static layout (no JS / reduced motion) hides the scenery.
+   ========================================================================== */
+.ds-stage { --S: max(220px, min(88vw, calc(100vh - 300px), 620px)); }
+.ds-deco { position: absolute; inset: 0; pointer-events: none; overflow: hidden; display: none; }
+.ds-js:not(.ds-static) .ds-deco { display: block; }
+.ds-deco img { position: absolute; height: auto; max-width: none; user-select: none; will-change: transform; }
+
+/* --- scene 1: dusk-toned, fades and walks out as light comes --- */
+.ds-deco--dev { opacity: clamp(0, calc(1 - var(--light) * 1.7), 1); }
+.ds-deco--dev img { filter: brightness(.7) saturate(.78); }
+.ds-deco--dev .d-l { transform: translateX(calc(var(--light) * -24vw)); }
+.ds-deco--dev .d-r { transform: translateX(calc(var(--light) * 24vw)) scaleX(-1); }
+.ds-deco--dev .d-arch {
+    left: 50%;
+    bottom: calc(50vh - var(--S) / 2 - 58px);
+    height: calc(var(--S) * 1.12);
+    width: auto;
+    opacity: .3;
+    filter: brightness(.95) saturate(.6);
+    transform: translateX(-50%) translateY(calc(var(--light) * -5vh)) scale(calc(1 + var(--light) * .25));
+}
+.ds-deco--dev .d-palm { bottom: 2vh; height: min(66vh, 560px); width: auto; }
+.ds-deco--dev .d-palm.d-l { left: -3%; }
+.ds-deco--dev .d-palm.d-r { right: -3%; }
+.ds-deco--dev .d-eleph { bottom: 3vh; width: clamp(110px, 25vw, 400px); }
+.ds-deco--dev .d-eleph.d-l { left: 2%; }
+.ds-deco--dev .d-eleph.d-r { right: 2%; }
+.ds-deco--dev .d-lotus { bottom: -1vh; width: clamp(140px, 24vw, 400px); }
+.ds-deco--dev .d-lotus.d-l { left: 15%; }
+.ds-deco--dev .d-lotus.d-r { right: 15%; }
+
+/* --- scene 2: soft, walks in from the edges --- */
+.ds-deco--pooja { opacity: var(--light); }
+.ds-deco--pooja img { filter: saturate(.85); }
+.ds-deco--pooja .d-l { transform: translateX(calc((1 - var(--light)) * -28vw)); }
+.ds-deco--pooja .d-r { transform: translateX(calc((1 - var(--light)) * 28vw)) scaleX(-1); }
+.ds-deco--pooja .d-palm { bottom: 5vh; height: min(58vh, 500px); width: auto; opacity: .85; }
+.ds-deco--pooja .d-palm.d-l { left: -4%; }
+.ds-deco--pooja .d-palm.d-r { right: -4%; }
+.ds-deco--pooja .d-cow { bottom: 6vh; width: clamp(110px, 20vw, 330px); }
+.ds-deco--pooja .d-cow.d-l { left: 1.5%; }
+.ds-deco--pooja .d-cow.d-r { right: 1.5%; }
+.ds-deco--pooja .d-peacock { top: calc(var(--ds-head) + 110px); width: clamp(80px, 11vw, 190px); }
+.ds-deco--pooja .d-peacock.d-l { left: 2.5%; }
+.ds-deco--pooja .d-peacock.d-r { right: 2.5%; }
+.d-border {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: clamp(34px, 6.5vh, 64px);
+    background: url(../images/story/bg-border.webp) repeat-x center bottom / auto 100%;
+}
+.ds-bg-light::before { bottom: calc(clamp(34px, 6.5vh, 64px) + 10px); }
+
+/* gentle life: palms sway, animals breathe (rotate/translate don't clash with transform) */
+.d-palm { transform-origin: 50% 100%; animation: dsSway 7s ease-in-out infinite alternate; }
+.d-palm.d-r { animation-delay: -3.5s; }
+.d-eleph, .d-cow { animation: dsBreathe 5.5s ease-in-out infinite alternate; }
+.d-r.d-eleph, .d-r.d-cow { animation-delay: -2.7s; }
+@keyframes dsSway { from { rotate: -1.3deg; } to { rotate: 1.3deg; } }
+@keyframes dsBreathe { from { translate: 0 0; } to { translate: 0 -3px; } }
+
+/* footer: gold jali border instead of the marigold toran */
+body.ds-home .mt-toran--flip {
+    transform: none;
+    height: clamp(34px, 5vw, 56px);
+    background: url(../images/story/bg-border.webp) repeat-x center bottom / auto 100%;
+}
+
+@media (max-width: 640px) {
+    .ds-deco--dev .d-palm { height: 40vh; }
+    .ds-deco--dev .d-palm.d-l { left: -14%; }
+    .ds-deco--dev .d-palm.d-r { right: -14%; }
+    .ds-deco--dev .d-eleph { width: 27vw; bottom: 2vh; }
+    .ds-deco--dev .d-lotus { width: 42vw; }
+    .ds-deco--dev .d-lotus.d-l { left: -6%; }
+    .ds-deco--dev .d-lotus.d-r { right: -6%; }
+    .ds-deco--pooja .d-palm { height: 34vh; }
+    .ds-deco--pooja .d-palm.d-l { left: -14%; }
+    .ds-deco--pooja .d-palm.d-r { right: -14%; }
+    .ds-deco--pooja .d-cow { width: 27vw; bottom: 5vh; }
+    .ds-deco--pooja .d-peacock { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .d-palm, .d-eleph, .d-cow { animation: none; }
+}
+
+/* ==========================================================================
+   Pandit Ji beside the thali (scene 2) + bust medallion floating button.
+   Everything carries .js-pandit, so body.no-pandit hides it until approved.
+   --pan (0 → 1) is set by home-story.js as the thali settles.
+   ========================================================================== */
+.ds-pandit {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(60vw, 260px);
+    margin: 10px auto 28px;
+    text-decoration: none;
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+}
+.ds-pandit-fig { position: relative; display: block; width: 100%; }
+.ds-pandit-fig img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: saturate(.8) drop-shadow(0 14px 18px rgba(20, 52, 48, .22));
+    transform-origin: 50% 100%;
+    animation: dsPanditBreathe 4.8s ease-in-out infinite;
+}
+@keyframes dsPanditBreathe {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.006, 1.012); }
+}
+.ds-pandit-glow {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: 120%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(235, 212, 154, .55) 0%, rgba(235, 212, 154, .18) 45%, transparent 70%);
+    pointer-events: none;
+}
+/* gold shimmer from the bell in his hand */
+.ds-pandit-ring {
+    position: absolute;
+    left: 69.5%;
+    top: 63%;
+    width: 18%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid rgba(235, 212, 154, .95);
+    box-shadow: 0 0 12px rgba(235, 212, 154, .8);
+    transform: translate(-50%, -50%) scale(.3);
+    opacity: 0;
+    pointer-events: none;
+}
+.ds-pandit.is-ringing .ds-pandit-ring { animation: dsPanditRing 1.1s ease-out; }
+.ds-pandit.is-ringing .ds-pandit-fig img { animation: dsPanditNod .9s ease-in-out, dsPanditBreathe 4.8s ease-in-out infinite; }
+@keyframes dsPanditRing {
+    0% { opacity: .95; transform: translate(-50%, -50%) scale(.3); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); }
+}
+@keyframes dsPanditNod {
+    0%, 100% { rotate: 0deg; }
+    30% { rotate: -1.2deg; }
+    65% { rotate: .8deg; }
+}
+.ds-pandit-label {
+    position: relative;
+    z-index: 1;
+    margin-top: -6%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 7px 16px 6px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #2F6A62, #1B4641);
+    border: 1.5px solid var(--mt-gold, #C9A24D);
+    box-shadow: 0 6px 16px rgba(20, 52, 48, .28);
+    color: #F2F8F4;
+    line-height: 1.15;
+    white-space: nowrap;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.ds-pandit-label b { font-size: .86rem; letter-spacing: .3px; }
+.ds-pandit-label i { font-style: normal; font-size: .74rem; color: #EBD49A; font-family: 'Noto Sans Devanagari', sans-serif; }
+.ds-pandit:hover .ds-pandit-label,
+.ds-pandit:focus-visible .ds-pandit-label { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(20, 52, 48, .34); }
+.ds-pandit:focus-visible { outline: none; }
+.ds-pandit:focus-visible .ds-pandit-label { outline: 2px solid var(--mt-gold, #C9A24D); outline-offset: 3px; }
+
+/* animated layout: seated at the right of the thali, in place of the right-hand cow */
+.ds-js:not(.ds-static) .ds-pandit {
+    --pan: 0;
+    position: absolute;
+    right: max(2%, calc(50% - 360px - min(26vw, 300px)));
+    bottom: 5vh;
+    width: min(21vw, calc((100vh - 120px) * .42), 300px);
+    margin: 0;
+    z-index: 3;
+    opacity: var(--pan);
+    transform: translateX(calc((1 - var(--pan)) * 14vw));
+    pointer-events: none;
+    visibility: hidden;
+}
+.ds-js:not(.ds-static) .ds-pandit.is-live { pointer-events: auto; visibility: visible; }
+.ds-js:not(.ds-static) .ds-pandit.is-shown { visibility: visible; }
+body.ds-home:not(.no-pandit) .ds-deco--pooja .d-cow.d-r { display: none; }
+
+@media (max-width: 900px) {
+    .ds-js:not(.ds-static) .ds-pandit { right: 1%; width: min(24vw, 230px); }
+}
+@media (max-width: 640px) {
+    /* phones: sits under the thali on the right, label stays readable */
+    .ds-js:not(.ds-static) .ds-pandit { right: 2%; bottom: 7vh; width: min(30vw, 22vh, 150px); }
+    .ds-pandit-label { padding: 5px 10px 4px; }
+    .ds-pandit-label b { font-size: .72rem; }
+    .ds-pandit-label i { font-size: .64rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ds-pandit-fig img, .ds-pandit.is-ringing .ds-pandit-fig img { animation: none; }
+}
+
+/* floating button: real bust in a peacock-and-gold medallion */
+body.ds-home .pandit-circle {
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #2F6A62, #1B4641);
+    border: 3px solid var(--mt-gold, #C9A24D);
+    box-shadow: 0 8px 22px rgba(20, 52, 48, .4), 0 0 0 5px rgba(235, 212, 154, .25);
+}
+body.ds-home .pandit-circle::before { display: none; }
+.pandit-bust {
+    width: 112%;
+    height: 112%;
+    object-fit: cover;
+    object-position: 50% 10%;
+    margin-top: 14%;
+    filter: saturate(.85);
+}
+body.ds-home .pandit-label { background: linear-gradient(180deg, #2F6A62, #1B4641); color: #F2F8F4; border-color: var(--mt-gold, #C9A24D); }
+/* hide the floating button while the seated Pandit Ji is on screen */
+body.ds-home .floating-pandit { transition: opacity .35s ease, transform .35s ease; }
+body.ds-home.ds-pandit-on .floating-pandit { opacity: 0; pointer-events: none; }
