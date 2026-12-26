@@ -197,7 +197,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('DevPooja')
     .addItem('Ship selected order to Delhivery', 'shipSelectedOrder')
-    .addItem('Check Delhivery settings', 'checkDelhiverySettings')
+    .addItem('Check Delhivery settings', 'checkDelhiverySettingsFromMenu')
     .addToUi();
 }
 
@@ -246,5 +246,11 @@ function checkDelhiverySettings() {
     try { const r = checkPincode('411001'); msg.push('Test pincode 411001: ' + (r.error ? 'API error' : r.serviceable ? 'serviceable' : 'not serviceable')); }
     catch (e) { msg.push('Pincode test failed: ' + e); }
   }
-  SpreadsheetApp.getUi().alert(msg.join('\n'));
+  console.log(msg.join('\n'));   // run from the editor: see the Execution log
+  return msg.join('\n');
+}
+
+/** Sheet menu version: shows the same report as a pop-up in the spreadsheet. */
+function checkDelhiverySettingsFromMenu() {
+  SpreadsheetApp.getUi().alert(checkDelhiverySettings());
 }

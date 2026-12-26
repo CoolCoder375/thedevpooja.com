@@ -32,7 +32,7 @@ public). It lives only in Apps Script → Script Properties.
 
 ## 3. Authorise and deploy
 
-1. In the editor pick `checkDelhiverySettings` → Run once; accept the permissions
+1. In the editor pick `checkDelhiverySettings` → Run once (result in the Execution log); accept the permissions
    (external requests, email, spreadsheet).
 2. Deploy → **Manage deployments** → edit the existing web app → Version: **New version** → Deploy.
    (Editing keeps the same `/exec` URL, so `js/config.js` doesn't change.)
