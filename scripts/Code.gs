@@ -20,7 +20,9 @@ const COLUMNS = {
   IMAGE2: 9,      // Column J (optional additional image)
   IMAGE3: 10,     // Column K (optional additional image)
   IMAGE4: 11,     // Column L (optional additional image)
-  IMAGE5: 12      // Column M (optional additional image)
+  IMAGE5: 12,     // Column M (optional additional image)
+  VARIANT_GROUP: 13, // Column N (optional: same value for all sizes of one product)
+  VARIANT_LABEL: 14  // Column O (optional: e.g. 250g, Large)
 };
 
 /**
@@ -37,6 +39,13 @@ function doPost(e) {
 
     console.log('Action:', action);
     console.log('Has data?', requestData.data ? 'YES' : 'NO');
+
+    // Admin actions need a verified Google login (Admin.gs)
+    let adminEmail = null;
+    if (ADMIN_ACTIONS.indexOf(action) !== -1) {
+      adminEmail = verifyAdmin_(requestData.idToken);
+      console.log('Admin:', adminEmail);
+    }
 
     // Route to appropriate handler
     let result;
@@ -56,6 +65,24 @@ function doPost(e) {
       case 'addOrder':
         console.log('→ Calling addOrder...');
         result = addOrder(requestData.data);
+        break;
+      case 'uploadImage':
+        result = uploadImage(requestData.data);
+        break;
+      case 'listProducts':
+        result = listProducts();
+        break;
+      case 'listOrders':
+        result = listOrders();
+        break;
+      case 'updateOrderStatus':
+        result = updateOrderStatus(requestData.data);
+        break;
+      case 'whoami':
+        result = { email: adminEmail, imgbb: !!PropertiesService.getScriptProperties().getProperty('IMGBB_API_KEY') };
+        break;
+      case 'checkPincode':
+        result = checkPincode(requestData.pincode);   // Delhivery.gs
         break;
       default:
         console.error('❌ Invalid action:', action);
@@ -116,7 +143,9 @@ function addProduct(productData) {
     productData.image2 || '',        // Additional Image 2 (optional)
     productData.image3 || '',        // Additional Image 3 (optional)
     productData.image4 || '',        // Additional Image 4 (optional)
-    productData.image5 || ''         // Additional Image 5 (optional)
+    productData.image5 || '',        // Additional Image 5 (optional)
+    productData.variant_group || '', // Variant group (optional)
+    productData.variant_label || ''  // Variant label (optional)
   ];
 
   // Append row to sheet
@@ -176,7 +205,9 @@ function updateProduct(productId, productData) {
     productData.image2 || '',        // Additional Image 2 (optional)
     productData.image3 || '',        // Additional Image 3 (optional)
     productData.image4 || '',        // Additional Image 4 (optional)
-    productData.image5 || ''         // Additional Image 5 (optional)
+    productData.image5 || '',        // Additional Image 5 (optional)
+    productData.variant_group || '', // Variant group (optional)
+    productData.variant_label || ''  // Variant label (optional)
   ];
 
   // Write updated data to the row
@@ -330,6 +361,22 @@ function reduceProductQuantity(productId, quantityToReduce) {
 }
 
 /**
+ * Order total from the Products sheet prices (ignores prices sent by the browser)
+ */
+function computeVerifiedTotal(items) {
+  const values = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME).getDataRange().getValues();
+  let total = 0;
+  for (const item of items) {
+    const row = values.find((r, i) => i >= DATA_START_ROW - 1 && r[COLUMNS.ID].toString() === item.id.toString());
+    if (!row) throw new Error('Product not found with ID: ' + item.id);
+    const qty = parseInt(item.quantity, 10);
+    if (!(qty > 0)) throw new Error('Invalid quantity for ' + item.id);
+    total += (Number(row[COLUMNS.PRICE]) || 0) * qty;
+  }
+  return Math.round(total * 100) / 100;
+}
+
+/**
  * Check if all items in order have sufficient quantity
  */
 function validateOrderQuantities(items) {
@@ -390,6 +437,13 @@ function addOrder(orderData) {
     }
     console.log('✅ All items have sufficient quantity');
 
+    // STEP 1b: never trust the browser's prices — the COD amount Delhivery
+    // collects comes from the Products sheet
+    const verifiedTotal = computeVerifiedTotal(orderData.items);
+    if (Math.abs(verifiedTotal - Number(orderData.total)) > 0.5) {
+      console.warn('Total mismatch: browser', orderData.total, 'sheet', verifiedTotal);
+    }
+
     // STEP 2: Reduce product quantities
     console.log('Reducing product quantities...');
     const quantityReductions = [];
@@ -402,7 +456,7 @@ function addOrder(orderData) {
 
     // STEP 3: Add order to Orders sheet
     // Use hardcoded spreadsheet ID to ensure correct sheet
-    const ss = SpreadsheetApp.openById('1A4s3oVEamoZJxE-lDl9mDuT2iZhrQTueWu2VtrWwro8');
+    const ss = getOrdersSpreadsheet_();   // Admin.gs (ORDERS_SPREADSHEET_ID or the default)
     console.log('✅ Spreadsheet opened:', ss.getName());
 
     let sheet = ss.getSheetByName('Orders');
@@ -446,7 +500,7 @@ function addOrder(orderData) {
       orderData.customer.email || '',
       orderData.deliveryAddress,
       itemsStr,
-      orderData.total,
+      verifiedTotal,
       orderData.paymentMethod,
       orderData.paymentId || '',
       orderData.status
@@ -462,12 +516,19 @@ function addOrder(orderData) {
     const lastRow = sheet.getLastRow();
     console.log('Sheet now has', lastRow, 'rows (including header)');
 
+    // STEP 4: book the shipment with Delhivery (Delhivery.gs). Never throws.
+    const ship = shipNewOrder(sheet, lastRow, orderData, verifiedTotal);
+
     console.log('=== addOrder SUCCESS ===');
 
     return {
       message: 'Order added successfully',
       orderId: orderData.orderId,
       rowNumber: lastRow,
+      total: verifiedTotal,
+      awb: ship.awb,
+      trackingUrl: dlvTrackingUrl(ship.awb),
+      shippingStatus: ship.status,
       quantityReductions: quantityReductions
     };
 

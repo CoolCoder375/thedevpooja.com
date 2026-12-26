@@ -2,350 +2,277 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevPooja Admin Panel</title>
-    <link rel="stylesheet" href="../css/admin.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <title>DevPooja Admin</title>
     <link rel="icon" type="image/png" href="../images/logo.png">
-        <!-- Google Identity Services -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/admin.css">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-    <!-- Login Screen -->
-    <div id="loginContainer" class="login-container">
-        <div class="login-box">
-            <h1>🔐 Admin Panel</h1>
-            <p>DevPooja E-Commerce</p>
-
-            <div class="error-message" id="loginError">
-                Access denied. Your email is not authorized.
-            </div>
-
-            <div class="google-signin-container">
-                <p style="margin-bottom: 15px; color: #666;">Sign in with your authorized Google account</p>
-                <div id="googleSignInBtn"></div>
-            </div>
-
-            <p style="margin-top: 20px; font-size: 12px; color: #999; text-align: center;">
-                Only authorized emails can access this panel
-            </p>
+    <!-- ============ LOGIN ============ -->
+    <div id="loginScreen" class="login">
+        <div class="login-card">
+            <img src="../images/logo.png" alt="" class="login-logo">
+            <h1>DevPooja Admin</h1>
+            <p class="muted">Sign in with your authorised Google account</p>
+            <div id="loginError" class="alert alert-error" hidden></div>
+            <div id="googleSignInBtn" class="gbtn"></div>
         </div>
     </div>
 
-    <!-- Admin Panel -->
-    <div id="adminPanel" class="admin-panel">
-        <!-- Header -->
-        <div class="admin-header">
-            <h1>📊 DevPooja Admin Dashboard</h1>
-            <button class="btn-logout" onclick="logout()">Logout</button>
-        </div>
+    <!-- ============ APP ============ -->
+    <div id="app" class="app" hidden>
+        <header class="topbar">
+            <div class="brand">
+                <img src="../images/logo.png" alt="">
+                <span>DevPooja <b>Admin</b></span>
+            </div>
+            <div class="topbar-right">
+                <a class="link-site" href="../index.html" target="_blank" rel="noopener">View site ↗</a>
+                <span class="user-chip" id="userChip"></span>
+                <button class="btn btn-ghost btn-sm" id="logoutBtn">Logout</button>
+            </div>
+        </header>
 
-        <!-- Tabs -->
-        <div class="tabs">
-            <div class="tab-buttons">
-                <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
-                <button class="tab-btn" onclick="switchTab('products')">📦 Products</button>
-                <button class="tab-btn" onclick="switchTab('customers')">👥 Customers</button>
-                <button class="tab-btn" onclick="switchTab('orders')">🛒 Orders</button>
-                <button class="tab-btn" onclick="switchTab('settings')">⚙️ Settings</button>
+        <nav class="nav" aria-label="Admin sections">
+            <button class="nav-btn active" data-tab="dashboard"><span class="nav-ico">🏠</span><span>Home</span></button>
+            <button class="nav-btn" data-tab="products"><span class="nav-ico">📦</span><span>Products</span></button>
+            <button class="nav-btn" data-tab="orders"><span class="nav-ico">🛒</span><span>Orders</span><b class="nav-badge" id="pendingBadge" hidden></b></button>
+            <button class="nav-btn" data-tab="customers"><span class="nav-ico">👥</span><span>Customers</span></button>
+            <button class="nav-btn" data-tab="settings"><span class="nav-ico">⚙️</span><span>Settings</span></button>
+        </nav>
+
+        <main class="main">
+            <!-- Dashboard -->
+            <section class="tab active" id="tab-dashboard">
+                <div class="page-head">
+                    <h2>Namaste <span id="helloName"></span> 🙏</h2>
+                    <button class="btn btn-primary" data-action="new-product">＋ Add product</button>
+                </div>
+                <div class="stats" id="stats"></div>
+                <div class="grid-2">
+                    <div class="panel">
+                        <div class="panel-head"><h3>Recent orders</h3><button class="link" data-goto="orders">See all →</button></div>
+                        <div id="recentOrders"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><h3>Needs restocking</h3><button class="link" data-goto="products" data-stock="low">See all →</button></div>
+                        <div id="lowStock"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products -->
+            <section class="tab" id="tab-products">
+                <div class="page-head">
+                    <h2>Products <small id="productCount" class="muted"></small></h2>
+                    <button class="btn btn-primary" data-action="new-product">＋ Add product</button>
+                </div>
+                <div class="toolbar">
+                    <input type="search" id="pSearch" class="input" placeholder="Search name, description…" aria-label="Search products">
+                    <select id="pCategory" class="input" aria-label="Category"><option value="">All categories</option></select>
+                    <select id="pStock" class="input" aria-label="Stock">
+                        <option value="">Any stock</option>
+                        <option value="in">In stock</option>
+                        <option value="low">Low (≤ 5)</option>
+                        <option value="out">Out of stock</option>
+                    </select>
+                    <select id="pSort" class="input" aria-label="Sort">
+                        <option value="new">Newest first</option>
+                        <option value="name">Name A–Z</option>
+                        <option value="price-asc">Price low → high</option>
+                        <option value="price-desc">Price high → low</option>
+                        <option value="stock-asc">Stock low → high</option>
+                    </select>
+                </div>
+                <div id="productList" class="list"></div>
+                <div class="pager" id="productPager"></div>
+            </section>
+
+            <!-- Orders -->
+            <section class="tab" id="tab-orders">
+                <div class="page-head">
+                    <h2>Orders <small id="orderCount" class="muted"></small></h2>
+                    <button class="btn btn-ghost" id="reloadOrders">↻ Refresh</button>
+                </div>
+                <div class="toolbar">
+                    <input type="search" id="oSearch" class="input" placeholder="Search order ID, name, phone…" aria-label="Search orders">
+                    <select id="oStatus" class="input" aria-label="Status"><option value="">All statuses</option></select>
+                    <select id="oPayment" class="input" aria-label="Payment">
+                        <option value="">Any payment</option>
+                        <option value="COD">Cash on delivery</option>
+                        <option value="Online">Online</option>
+                    </select>
+                </div>
+                <div id="orderList" class="list"></div>
+                <div class="pager" id="orderPager"></div>
+            </section>
+
+            <!-- Customers -->
+            <section class="tab" id="tab-customers">
+                <div class="page-head">
+                    <h2>Customers <small id="customerCount" class="muted"></small></h2>
+                </div>
+                <p class="muted note">Built from your orders: one row per phone number.</p>
+                <div class="toolbar">
+                    <input type="search" id="cSearch" class="input" placeholder="Search name, phone, city…" aria-label="Search customers">
+                </div>
+                <div id="customerList" class="list"></div>
+                <div class="pager" id="customerPager"></div>
+            </section>
+
+            <!-- Settings -->
+            <section class="tab" id="tab-settings">
+                <div class="page-head"><h2>Settings</h2></div>
+                <div class="panel">
+                    <h3>Photo uploads</h3>
+                    <p class="muted" id="uploadMode">Checking…</p>
+                    <label class="field">
+                        <span>ImgBB API key <small class="muted">(only needed if the backend has no key)</small></span>
+                        <input type="text" id="imgbbApiKey" class="input" placeholder="Paste key from api.imgbb.com" autocomplete="off">
+                    </label>
+                    <button class="btn btn-primary" id="saveImgbb">Save key on this device</button>
+                </div>
+                <div class="panel">
+                    <h3>Social media links</h3>
+                    <p class="muted">Shown in the website footer on this browser. (Saving them for all visitors needs a backend change; ask your developer.)</p>
+                    <label class="field"><span>Instagram</span><input type="url" id="instagramUrl" class="input" placeholder="https://instagram.com/…"></label>
+                    <label class="field"><span>Facebook</span><input type="url" id="facebookUrl" class="input" placeholder="https://facebook.com/…"></label>
+                    <label class="field"><span>YouTube</span><input type="url" id="youtubeUrl" class="input" placeholder="https://youtube.com/@…"></label>
+                    <button class="btn btn-primary" id="saveSocial">Save links</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ============ PRODUCT EDITOR ============ -->
+    <div class="sheet" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+        <form class="sheet-card" id="productForm" novalidate>
+            <header class="sheet-head">
+                <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+                <h2 id="editorTitle">Add product</h2>
+                <span class="draft-note muted" id="draftNote" hidden>Draft saved</span>
+            </header>
+
+            <div class="sheet-body">
+                <!-- 1. Photos -->
+                <section class="step">
+                    <h3><span class="step-no">1</span> Photos <small class="muted">up to 5 · tap ★ to choose the main photo</small></h3>
+                    <div class="photos" id="photos">
+                        <label class="photo-add" id="photoAdd">
+                            <input type="file" id="photoInput" accept="image/*" multiple hidden>
+                            <span class="photo-add-ico">📷</span>
+                            <span>Add photos</span>
+                            <small class="muted">or drop / paste here</small>
+                        </label>
+                    </div>
+                    <p class="field-error" id="photosError" hidden>Add at least one photo.</p>
+                </section>
+
+                <!-- 2. Details -->
+                <section class="step">
+                    <h3><span class="step-no">2</span> Details</h3>
+                    <label class="field">
+                        <span>Product name *</span>
+                        <input type="text" id="fName" class="input" required maxlength="120" placeholder="e.g. Sandalwood Agarbatti">
+                    </label>
+                    <div class="field">
+                        <span>Category *</span>
+                        <div class="chips" id="fCategory" role="radiogroup" aria-label="Category"></div>
+                    </div>
+                    <div class="row-2">
+                        <label class="field">
+                            <span>Price (₹) *</span>
+                            <input type="number" id="fPrice" class="input" required min="0" step="0.01" inputmode="decimal" placeholder="0">
+                        </label>
+                        <div class="field">
+                            <span>Stock *</span>
+                            <div class="stepper">
+                                <button type="button" data-step="-1" aria-label="Less">−</button>
+                                <input type="number" id="fQty" class="input" required min="0" inputmode="numeric" value="10">
+                                <button type="button" data-step="1" aria-label="More">＋</button>
+                            </div>
+                        </div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="fFeatured">
+                        <span class="toggle-ui"></span>
+                        <span>Show on homepage (Best Selling)</span>
+                    </label>
+                </section>
+
+                <!-- 3. Description -->
+                <section class="step">
+                    <h3><span class="step-no">3</span> Description</h3>
+                    <label class="field">
+                        <span>Short description</span>
+                        <textarea id="fDesc" class="input" rows="3" maxlength="600" placeholder="One or two lines customers will read"></textarea>
+                    </label>
+                    <div class="field">
+                        <span>Highlights <small class="muted">type and press Enter</small></span>
+                        <div class="tags" id="fTags">
+                            <input type="text" id="fTagInput" class="tags-input" placeholder="e.g. Hand-rolled" maxlength="40">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Variants -->
+                <section class="step">
+                    <h3><span class="step-no">4</span> Sizes / variants <small class="muted">optional</small></h3>
+                    <label class="toggle">
+                        <input type="checkbox" id="fHasVariant">
+                        <span class="toggle-ui"></span>
+                        <span>This is one size of a product sold in several sizes</span>
+                    </label>
+                    <div id="variantBox" class="variant-box" hidden>
+                        <label class="field">
+                            <span>Same product as…</span>
+                            <select id="fVariantOf" class="input"></select>
+                        </label>
+                        <label class="field">
+                            <span>This size is called *</span>
+                            <input type="text" id="fVariantLabel" class="input" maxlength="40" placeholder="e.g. 250g, Large, Pack of 2">
+                        </label>
+                        <p class="muted small" id="variantHint"></p>
+                    </div>
+                </section>
             </div>
 
-            <!-- Dashboard Tab -->
-            <div id="dashboard" class="tab-content active">
-                <div class="dashboard-cards">
-                    <div class="stat-card">
-                        <h3>TOTAL PRODUCTS</h3>
-                        <div class="number" id="totalProducts">0</div>
-                        <div class="label">Active listings</div>
-                    </div>
-                    <div class="stat-card">
-                        <h3>TOTAL CUSTOMERS</h3>
-                        <div class="number" id="totalCustomers">0</div>
-                        <div class="label">Registered users</div>
-                    </div>
-                    <div class="stat-card">
-                        <h3>TOTAL ORDERS</h3>
-                        <div class="number" id="totalOrders">0</div>
-                        <div class="label">All time</div>
-                    </div>
-                    <div class="stat-card">
-                        <h3>PENDING ORDERS</h3>
-                        <div class="number" id="pendingOrders">0</div>
-                        <div class="label">Awaiting fulfillment</div>
-                    </div>
-                </div>
+            <footer class="sheet-foot">
+                <button type="button" class="btn btn-danger-ghost" id="deleteFromEditor" hidden>Delete</button>
+                <span class="spacer"></span>
+                <button type="button" class="btn btn-ghost" id="saveAddAnother">Save &amp; add another</button>
+                <button type="submit" class="btn btn-primary" id="saveProduct">Save product</button>
+            </footer>
+        </form>
+    </div>
 
-                <h2 style="margin: 30px 0 15px;">Recent Orders</h2>
-                <div id="recentOrders">
-                    <div class="loading">
-                        <div class="spinner"></div>
-                        <p>Loading recent orders...</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Products Tab -->
-            <div id="products" class="tab-content">
-                <div class="success-message" id="productSuccess"></div>
-
-                <div class="section-header">
-                    <h2>Product Management</h2>
-                    <button class="btn-add" onclick="showProductForm()">+ Add New Product</button>
-                </div>
-
-                <!-- Product Form -->
-                <div id="productForm" class="product-form">
-                    <h3 id="formTitle">Add New Product</h3>
-
-                    <form id="productDataForm" onsubmit="saveProduct(event)">
-                        <input type="hidden" id="productId">
-
-                        <div class="form-row">
-                            <div class="form-field">
-                                <label>Product Name *</label>
-                                <input type="text" id="productName" required>
-                            </div>
-
-                            <div class="form-field">
-                                <label>Category *</label>
-                                <select id="productCategory" required>
-                                    <option value="">Select category</option>
-                                    <option value="incense">Incense & Dhoop</option>
-                                    <option value="garlands">Garlands & Flowers</option>
-                                    <option value="idols">Idols & Statues</option>
-                                    <option value="diyas">Diyas & Lamps</option>
-                                    <option value="pooja-items">Pooja Items</option>
-                                    <option value="coconuts">Coconuts & Fruits</option>
-                                </select>
-                            </div>
-
-                            <div class="form-field">
-                                <label>Price (₹) *</label>
-                                <input type="number" id="productPrice" required min="0" step="0.01">
-                            </div>
-
-                            <div class="form-field">
-                                <label>Quantity *</label>
-                                <input type="number" id="productQuantity" required min="0">
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-field" style="display: flex; align-items: center; gap: 10px;">
-                                <input type="checkbox" id="productFeatured" style="width: auto; margin: 0;">
-                                <label for="productFeatured" style="margin: 0; cursor: pointer;">Show in Featured Products (Homepage)</label>
-                            </div>
-                        </div>
-
-                        <!-- Variant Options -->
-                        <div class="form-row variant-section">
-                            <div class="form-field" style="display: flex; align-items: center; gap: 10px;">
-                                <input type="checkbox" id="hasVariants" style="width: auto; margin: 0;" onchange="toggleVariantFields()">
-                                <label for="hasVariants" style="margin: 0; cursor: pointer;">This product has variants (e.g., 250g, 500g)</label>
-                            </div>
-                        </div>
-
-                        <div class="form-row variant-fields" id="variantFields" style="display: none;">
-                            <div class="form-field">
-                                <label>Variant Group ID *</label>
-                                <input type="text" id="variantGroup" placeholder="e.g., sandalwood-incense">
-                                <p style="font-size: 11px; color: #666; margin-top: 4px;">Use same ID for all variants of this product</p>
-                            </div>
-                            <div class="form-field">
-                                <label>Variant Label *</label>
-                                <input type="text" id="variantLabel" placeholder="e.g., 250g, 500g, Large, Small">
-                                <p style="font-size: 11px; color: #666; margin-top: 4px;">What makes this variant different</p>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-field">
-                                <label>Description *</label>
-                                <textarea id="productDescription" required></textarea>
-                            </div>
-
-                            <div class="form-field">
-                                <label>Features (pipe-separated)</label>
-                                <input type="text" id="productFeatures" placeholder="Feature 1|Feature 2|Feature 3">
-                            </div>
-                        </div>
-
-                        <div class="form-field">
-                            <label>Main Product Image *</label>
-                            <div class="image-upload-area" onclick="document.getElementById('productImage').click()">
-                                <p>📸 Click to upload image</p>
-                                <p style="font-size: 12px; color: #999; margin-top: 8px;">JPG, PNG, GIF (Max 10MB)</p>
-                                <input type="file" id="productImage" accept="image/*" onchange="previewImage(event)">
-                                <div class="image-preview" id="imagePreview">
-                                    <img id="previewImg" src="" alt="Preview">
-                                </div>
-                            </div>
-                            <input type="hidden" id="productImageUrl">
-                        </div>
-
-                        <!-- Additional Images (Optional) -->
-                        <div class="form-field">
-                            <label>Additional Images (Optional)</label>
-                            <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Add up to 4 more images for product gallery</p>
-
-                            <div class="additional-images-grid">
-                                <!-- Image 2 -->
-                                <div class="additional-image-field">
-                                    <label>Image 2</label>
-                                    <div class="image-upload-area-small" onclick="document.getElementById('productImage2File').click()">
-                                        <p>📸 Upload</p>
-                                        <input type="file" id="productImage2File" accept="image/*" onchange="previewAdditionalImage(event, 2)" style="display: none;">
-                                        <div class="image-preview-small" id="imagePreview2">
-                                            <img id="previewImg2" src="" alt="Preview">
-                                            <button type="button" class="remove-image-btn" onclick="removeAdditionalImage(event, 2)">✕</button>
-                                        </div>
-                                    </div>
-                                    <input type="hidden" id="productImage2Url">
-                                </div>
-
-                                <!-- Image 3 -->
-                                <div class="additional-image-field">
-                                    <label>Image 3</label>
-                                    <div class="image-upload-area-small" onclick="document.getElementById('productImage3File').click()">
-                                        <p>📸 Upload</p>
-                                        <input type="file" id="productImage3File" accept="image/*" onchange="previewAdditionalImage(event, 3)" style="display: none;">
-                                        <div class="image-preview-small" id="imagePreview3">
-                                            <img id="previewImg3" src="" alt="Preview">
-                                            <button type="button" class="remove-image-btn" onclick="removeAdditionalImage(event, 3)">✕</button>
-                                        </div>
-                                    </div>
-                                    <input type="hidden" id="productImage3Url">
-                                </div>
-
-                                <!-- Image 4 -->
-                                <div class="additional-image-field">
-                                    <label>Image 4</label>
-                                    <div class="image-upload-area-small" onclick="document.getElementById('productImage4File').click()">
-                                        <p>📸 Upload</p>
-                                        <input type="file" id="productImage4File" accept="image/*" onchange="previewAdditionalImage(event, 4)" style="display: none;">
-                                        <div class="image-preview-small" id="imagePreview4">
-                                            <img id="previewImg4" src="" alt="Preview">
-                                            <button type="button" class="remove-image-btn" onclick="removeAdditionalImage(event, 4)">✕</button>
-                                        </div>
-                                    </div>
-                                    <input type="hidden" id="productImage4Url">
-                                </div>
-
-                                <!-- Image 5 -->
-                                <div class="additional-image-field">
-                                    <label>Image 5</label>
-                                    <div class="image-upload-area-small" onclick="document.getElementById('productImage5File').click()">
-                                        <p>📸 Upload</p>
-                                        <input type="file" id="productImage5File" accept="image/*" onchange="previewAdditionalImage(event, 5)" style="display: none;">
-                                        <div class="image-preview-small" id="imagePreview5">
-                                            <img id="previewImg5" src="" alt="Preview">
-                                            <button type="button" class="remove-image-btn" onclick="removeAdditionalImage(event, 5)">✕</button>
-                                        </div>
-                                    </div>
-                                    <input type="hidden" id="productImage5Url">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-actions">
-                            <button type="button" class="btn-cancel" onclick="hideProductForm()">Cancel</button>
-                            <button type="submit" class="btn-save" id="saveProductBtn">
-                                <span class="btn-text">Save Product</span>
-                                <span class="btn-spinner"></span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Products Table -->
-                <div id="productsTable">
-                    <div class="loading">
-                        <div class="spinner"></div>
-                        <p>Loading products...</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Customers Tab -->
-            <div id="customers" class="tab-content">
-                <div class="section-header">
-                    <h2>Customer Management</h2>
-                </div>
-
-                <div id="customersTable">
-                    <div class="loading">
-                        <div class="spinner"></div>
-                        <p>Loading customers...</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Orders Tab -->
-            <div id="orders" class="tab-content">
-                <div class="section-header">
-                    <h2>Order Management</h2>
-                </div>
-
-                <div id="ordersTable">
-                    <div class="loading">
-                        <div class="spinner"></div>
-                        <p>Loading orders...</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Settings Tab -->
-            <div id="settings" class="tab-content">
-                <h2>Settings</h2>
-                <p style="color: #666; margin-top: 10px;">Configure your admin panel settings</p>
-
-                <div style="margin-top: 30px;">
-                    <h3>API Configuration</h3>
-                    <p style="color: #666; margin: 10px 0;">Configure your Google Sheets and ImgBB API keys</p>
-
-                    <div class="form-field" style="margin-top: 20px;">
-                        <label>ImgBB API Key</label>
-                        <input type="text" id="imgbbApiKey" placeholder="Enter your ImgBB API key">
-                        <p style="font-size: 12px; color: #999; margin-top: 5px;">Get your free API key from <a href="https://api.imgbb.com/" target="_blank">https://api.imgbb.com/</a></p>
-                    </div>
-
-                    <button class="btn-save" id="saveSettingsBtn" style="margin-top: 20px;" onclick="saveSettings()">
-                        <span class="btn-text">Save Settings</span>
-                        <span class="btn-spinner"></span>
-                    </button>
-                </div>
-
-                <div style="margin-top: 40px; padding-top: 30px; border-top: 2px solid #e0e0e0;">
-                    <h3>Social Media Links</h3>
-                    <p style="color: #666; margin: 10px 0;">Add your social media profile URLs (they will appear in the website footer)</p>
-
-                    <div class="form-field" style="margin-top: 20px;">
-                        <label>Instagram URL</label>
-                        <input type="url" id="instagramUrl" placeholder="https://instagram.com/yourprofile">
-                        <p style="font-size: 12px; color: #999; margin-top: 5px;">Leave blank to hide icon</p>
-                    </div>
-
-                    <div class="form-field" style="margin-top: 20px;">
-                        <label>Facebook URL</label>
-                        <input type="url" id="facebookUrl" placeholder="https://facebook.com/yourpage">
-                        <p style="font-size: 12px; color: #999; margin-top: 5px;">Leave blank to hide icon</p>
-                    </div>
-
-                    <div class="form-field" style="margin-top: 20px;">
-                        <label>YouTube URL</label>
-                        <input type="url" id="youtubeUrl" placeholder="https://youtube.com/@yourchannel">
-                        <p style="font-size: 12px; color: #999; margin-top: 5px;">Leave blank to hide icon</p>
-                    </div>
-
-                    <button class="btn-save" id="saveSettingsBtn" style="margin-top: 20px;" onclick="saveSettings()">
-                        <span class="btn-text">Save Settings</span>
-                        <span class="btn-spinner"></span>
-                    </button>
-                </div>
-            </div>
+    <!-- ============ ORDER DETAILS ============ -->
+    <div class="sheet" id="orderSheet" hidden role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+        <div class="sheet-card sheet-narrow">
+            <header class="sheet-head">
+                <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+                <h2 id="orderTitle">Order</h2>
+            </header>
+            <div class="sheet-body" id="orderBody"></div>
         </div>
     </div>
 
-    <!-- Load config and products scripts -->
+    <!-- ============ RE-LOGIN ============ -->
+    <div class="sheet" id="reauth" hidden role="dialog" aria-modal="true">
+        <div class="sheet-card sheet-narrow reauth-card">
+            <h2>Please sign in again</h2>
+            <p class="muted">Your login expired (Google logins last about an hour). Your changes are kept.</p>
+            <div id="reauthBtn" class="gbtn"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
     <script src="../js/config.js"></script>
     <script src="../js/products.js"></script>
     <script src="../js/admin.js"></script>

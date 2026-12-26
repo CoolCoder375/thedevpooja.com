@@ -38,6 +38,9 @@ class Checkout {
         // Attach event listeners
         this.attachEventListeners();
 
+        // Delhivery: live "delivery available / COD available" under the pincode
+        this.initPincodeHint();
+
         // Mobile menu
         this.initMobileMenu();
     }
@@ -102,6 +105,49 @@ class Checkout {
         });
     }
 
+    // Ask the backend (Delhivery) whether a pincode is serviceable. Cached per
+    // pincode; returns null when unknown (not configured / network error).
+    async checkPincode(pin) {
+        if (!/^[0-9]{6}$/.test(pin) || typeof SHEETS_CONFIG === 'undefined' || !SHEETS_CONFIG.appsScriptUrl) return null;
+        this.pinCache = this.pinCache || {};
+        if (!(pin in this.pinCache)) {
+            this.pinCache[pin] = this.callBackend({ action: 'checkPincode', pincode: pin })
+                .then((j) => (j && j.success && j.data && j.data.configured && !j.data.error) ? j.data : null)
+                .catch(() => null);
+        }
+        return this.pinCache[pin];
+    }
+
+    initPincodeHint() {
+        const input = document.getElementById('customerPincode');
+        if (!input) return;
+        const hint = document.createElement('small');
+        hint.className = 'pin-hint';
+        hint.setAttribute('aria-live', 'polite');
+        input.insertAdjacentElement('afterend', hint);
+        const run = async () => {
+            const pin = input.value.trim();
+            hint.textContent = '';
+            hint.dataset.state = '';
+            if (!/^[0-9]{6}$/.test(pin)) return;
+            hint.textContent = 'Checking delivery…';
+            const r = await this.checkPincode(pin);
+            if (input.value.trim() !== pin) return;
+            if (!r) { hint.textContent = ''; return; }
+            if (!r.serviceable) { hint.textContent = '✕ Delivery not available here yet'; hint.dataset.state = 'no'; return; }
+            hint.textContent = r.cod ? '✓ Delivery available · Cash on Delivery available' : '✓ Delivery available · online payment only';
+            hint.dataset.state = r.cod ? 'ok' : 'warn';
+            const city = document.getElementById('customerCity');
+            // fill the city only if it's empty or was filled by us for an earlier pincode
+            if (city && r.city && (!city.value.trim() || city.dataset.auto === city.value)) {
+                city.value = r.city;
+                city.dataset.auto = r.city;
+            }
+        };
+        input.addEventListener('input', run);
+        if (input.value) run();
+    }
+
     // Update place order button text
     updatePlaceOrderButton() {
         const btn = document.getElementById('placeOrderBtn');
@@ -150,6 +196,17 @@ class Checkout {
         // Validate pincode
         if (!/^[0-9]{6}$/.test(this.customerDetails.pincode)) {
             alert('Please enter a valid 6-digit pincode');
+            return;
+        }
+
+        // Delhivery serviceability (only blocks when Delhivery clearly says no)
+        const pin = await this.checkPincode(this.customerDetails.pincode);
+        if (pin && pin.serviceable === false) {
+            alert('Sorry, we cannot deliver to pincode ' + this.customerDetails.pincode + ' yet. Please contact us on WhatsApp.');
+            return;
+        }
+        if (pin && pin.serviceable && !pin.cod && this.selectedPaymentMethod !== 'razorpay') {
+            alert('Cash on Delivery is not available for pincode ' + this.customerDetails.pincode + '. Please choose online payment.');
             return;
         }
 
@@ -273,13 +330,22 @@ class Checkout {
             // Create order object
             const order = this.createOrderObject(null);
 
-            // Save order to Google Sheets (if Apps Script is configured)
-            this.showButtonLoading('Saving order...');
-            await this.saveOrderToSheets(order);
+            // Save the order; the backend books it with Delhivery and returns the AWB
+            this.showButtonLoading('Booking your order...');
+            const saved = await this.saveOrderToSheets(order);
+            if (saved && saved.ok === false && saved.rejected) {
+                // the backend refused it (e.g. out of stock): keep the cart so they can fix it
+                this.hideButtonLoading();
+                alert(saved.message || 'Sorry, we could not place this order. Please try again.');
+                return;
+            }
+            this.applyServerResult(order, saved);
 
-            // Send WhatsApp message
-            this.showButtonLoading('Opening WhatsApp...');
-            this.sendWhatsAppNotification(order);
+            // Couldn't reach the backend at all: fall back to WhatsApp so the order isn't lost
+            if (!saved || saved.ok === false) {
+                this.showButtonLoading('Opening WhatsApp...');
+                this.sendWhatsAppNotification(order);
+            }
 
             // Show success message
             this.showOrderSuccess(order);
@@ -302,11 +368,10 @@ class Checkout {
         // Create order object with payment ID
         const order = this.createOrderObject(paymentId);
 
-        // Save order to Google Sheets
-        await this.saveOrderToSheets(order);
-
-        // Send WhatsApp notification
-        this.sendWhatsAppNotification(order);
+        // Save order (payment is already taken, so never block here)
+        const saved = await this.saveOrderToSheets(order);
+        this.applyServerResult(order, saved);
+        if (!saved || saved.ok === false) this.sendWhatsAppNotification(order);
 
         // Show success message
         this.showOrderSuccess(order);
@@ -343,22 +408,41 @@ class Checkout {
         }
 
         try {
-            const response = await fetch(SHEETS_CONFIG.appsScriptUrl, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    action: 'addOrder',
-                    data: order
-                })
-            });
-
-            console.log('Order saved to Google Sheets');
+            const json = await this.callBackend({ action: 'addOrder', data: order });
+            if (json.success) return { ok: true, data: json.data || {} };
+            const msg = String(json.error || '');
+            return {
+                ok: false,
+                rejected: true,
+                message: /insufficient stock/i.test(msg)
+                    ? 'Sorry, some items just went out of stock: ' + msg.replace(/^.*insufficient stock:\s*/i, '') + '. Please update your cart.'
+                    : 'Sorry, we could not place this order (' + msg.replace(/^Error:\s*/, '') + ').'
+            };
         } catch (error) {
             console.error('Failed to save order:', error);
+            return { ok: false };
         }
+    }
+
+    // POST to the Apps Script backend. text/plain keeps it a "simple" request
+    // (no CORS preflight), so the JSON reply can be read.
+    async callBackend(payload) {
+        const res = await fetch(SHEETS_CONFIG.appsScriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+        });
+        return res.json();
+    }
+
+    // Copy what the backend decided (verified total, Delhivery AWB) onto the order
+    applyServerResult(order, saved) {
+        if (!saved || !saved.ok) return;
+        const d = saved.data || {};
+        if (typeof d.total === 'number' && d.total > 0) order.total = d.total;
+        order.awb = d.awb || '';
+        order.trackingUrl = d.trackingUrl || '';
+        order.shippingStatus = d.shippingStatus || '';
     }
 
     // Send WhatsApp notification
@@ -418,6 +502,7 @@ class Checkout {
 
     // Show order success message
     showOrderSuccess(order) {
+        const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const successHTML = `
             <div class="order-success-overlay">
                 <div class="order-success-modal" role="dialog" aria-modal="true" aria-labelledby="orderSuccessTitle">
@@ -429,11 +514,14 @@ class Checkout {
                         ${order.paymentId ? `<p><strong>Payment ID:</strong> ${order.paymentId}</p>` : ''}
                         <p><strong>Total Amount:</strong> ₹${order.total}</p>
                         <p><strong>Payment Method:</strong> ${order.paymentMethod}</p>
+                        ${order.awb ? `<p><strong>Delhivery AWB:</strong> ${esc(order.awb)}</p>` : ''}
                     </div>
                     <p class="success-message">
-                        ${order.paymentId
-                            ? 'Your payment has been received. We will ship your order soon!'
-                            : 'We have received your order. Please confirm via WhatsApp to proceed.'}
+                        ${order.awb
+                            ? `Your parcel is booked with Delhivery. <a href="${esc(order.trackingUrl)}" target="_blank" rel="noopener noreferrer">Track your order</a>`
+                            : order.paymentId
+                                ? 'Your payment has been received. We will ship your order soon!'
+                                : 'We have received your order and will ship it soon. You will get the tracking details on your phone.'}
                     </p>
                     <div class="success-actions">
                         <a href="../index.html" class="btn btn-primary">Continue Shopping</a>
