@@ -282,3 +282,32 @@ window.Analytics = Analytics;
 if (GA4_CONFIG.debug) {
     console.log('📊 Analytics module loaded');
 }
+
+// ==========================================
+// SITE-WIDE CLICKS & SEARCH (no per-page code needed)
+// ==========================================
+(function () {
+    if (!Analytics.isEnabled()) return;
+    const where = () => location.pathname.replace(/^.*\//, '') || 'index.html';
+    document.addEventListener('click', function (e) {
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+        if (/wa\.me|whatsapp\.com/i.test(href)) Analytics.trackEvent('whatsapp_click', { page: where() });
+        else if (/^tel:/i.test(href)) Analytics.trackEvent('phone_click', { page: where() });
+        else if (/^mailto:/i.test(href)) Analytics.trackEvent('email_click', { page: where() });
+        else if (/instagram\.com/i.test(href)) Analytics.trackSocialClick('instagram');
+        else if (/facebook\.com/i.test(href)) Analytics.trackSocialClick('facebook');
+        else if (/youtube\.com|youtu\.be/i.test(href)) Analytics.trackSocialClick('youtube');
+        else if (/pandit\.html/i.test(href)) Analytics.trackEvent('pandit_click', { page: where() });
+        else if (/delhivery\.com\/track/i.test(href)) Analytics.trackEvent('track_order_click', {});
+    }, true);
+    let t;
+    document.addEventListener('input', function (e) {
+        if (!e.target || !/product-search$/.test(e.target.id || '')) return;
+        clearTimeout(t);
+        const q = e.target.value.trim();
+        if (q.length < 2) return;
+        t = setTimeout(function () { Analytics.trackSearch(q.toLowerCase()); }, 1200);
+    });
+})();

@@ -31,6 +31,7 @@ class Checkout {
 
         // Display order summary
         this.displayOrderSummary();
+        if (window.Analytics) Analytics.trackBeginCheckout(this.cartItems, this.getCartTotal());
 
         // Check Razorpay availability
         this.checkRazorpayAvailability();
@@ -502,6 +503,10 @@ class Checkout {
 
     // Show order success message
     showOrderSuccess(order) {
+        // GA4 purchase (skip the ?preview=shankh demo)
+        if (window.Analytics && order.orderId !== 'ORD-PREVIEW') {
+            try { Analytics.trackPurchase(Object.assign({}, order, { items: order.items || this.cartItems })); } catch (e) {}
+        }
         const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const successHTML = `
             <div class="order-success-overlay">
