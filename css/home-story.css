@@ -158,9 +158,29 @@ body.ds-home { --ds-head: 68px; }
     color: transparent;
     filter: drop-shadow(0 0 22px rgba(255, 190, 90, .35));
 }
+/* brand in AMS Vasudeva (legacy font: "d devapaUjaa" draws द देवपूजा) */
+@font-face {
+    font-family: 'AMS Vasudeva';
+    src: url('../fonts/ams-vasudeva.ttf') format('truetype');
+    font-display: block;
+}
+.ds-title .ds-brand-mr {
+    font-family: 'AMS Vasudeva', var(--mt-deva);
+    font-weight: 400;
+    font-size: clamp(54px, 8.4vw, 90px);
+    line-height: .95;
+    padding: .3em .35em .34em;       /* room for the swashes so the gold gradient covers them */
+    margin: -.16em -.35em -.36em;
+    white-space: nowrap;
+}
+html.mrf-wait .ds-title .ds-brand-mr { visibility: hidden; }
+html:not(.mrf-no) .ds-title .ds-brand-uni {   /* kept for Google / screen readers */
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+html.mrf-no .ds-title .ds-brand-mr { display: none; }
 .ds-title small {
     display: block;
-    margin-top: 8px;
+    margin-top: 14px;
     font-family: var(--mt-display);
     font-size: clamp(11px, 1.3vw, 14px);
     letter-spacing: .24em;

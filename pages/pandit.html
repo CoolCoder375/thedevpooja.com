@@ -14,7 +14,7 @@
     <style>
         /* opacity only: a transform on <body> would trap the fixed cart drawer
            inside the page and cause a sideways scroll */
-        body { animation: fadeInPage 0.45s ease; }
+        /* the Swastika loader handles the page's entrance now */
         @keyframes fadeInPage {
             from { opacity: 0; }
             to   { opacity: 1; }
@@ -412,8 +412,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/theme-mangal.css">
     <link rel="stylesheet" href="../css/cart-mangal.css">
+    <link rel="stylesheet" href="../css/swastika-loader.css">
 </head>
 <body>
+    <div class="sw-loader" id="swLoader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <p class="sw-text">Preparing Pandit Ji's page<span lang="mr">शुभं भवतु</span></p>
+        <div class="sw-pct">0%</div>
+    </div>
+    <script src="../js/swastika-loader.js"></script>
+    <script>SwastikaLoader.track(document.getElementById('swLoader'));</script>
     <header class="header">
         <nav class="nav">
             <div class="nav-logo">

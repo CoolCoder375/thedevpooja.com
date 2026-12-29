@@ -1,0 +1,39 @@
+/* Swastika loader: drawn stroke by stroke as the page loads (js/swastika-loader.js) */
+.sw-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 42%, #b44400 0%, #7a2600 45%, #2a0c00 100%);
+    transition: opacity .45s ease, visibility .45s;
+}
+.sw-loader[hidden] { display: none; }
+.sw-loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+/* homepage copy: hidden until the Pandit Ji badge is tapped */
+.sw-loader.sw-standby { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease; }
+.sw-loader.sw-standby.active { opacity: 1; visibility: visible; pointer-events: all; }
+
+.sw-svg {
+    width: min(42vw, 170px);
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 0 14px rgba(255, 196, 80, .45));
+}
+.sw-track path { fill: none; stroke: rgba(255, 224, 150, .14); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.sw-ink path { fill: none; stroke: #FFD978; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.sw-dot { fill: #FFD978; transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: 0; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; }
+.sw-dot.on { transform: scale(1); opacity: 1; }
+.sw-ring { fill: none; stroke: rgba(255, 217, 120, .22); stroke-width: 1.2; }
+
+.sw-text {
+    margin: 1.4rem 0 0;
+    color: #FFE6A6;
+    font: 600 1rem/1.4 'Nunito', system-ui, sans-serif;
+    letter-spacing: 2px;
+    text-align: center;
+}
+.sw-text span { display: block; font-family: 'Noto Sans Devanagari', sans-serif; font-size: .95rem; letter-spacing: 0; opacity: .85; }
+.sw-pct { margin-top: .5rem; color: rgba(255, 230, 166, .7); font: 700 .85rem/1 'Nunito', system-ui, sans-serif; letter-spacing: 1px; font-variant-numeric: tabular-nums; }

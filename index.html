@@ -16,6 +16,19 @@
     <link rel="stylesheet" href="css/home-mangal.css">
     <link rel="stylesheet" href="css/cart-mangal.css">
     <link rel="stylesheet" href="css/home-story.css">
+    <link rel="stylesheet" href="css/swastika-loader.css">
+    <link rel="preload" href="fonts/ams-vasudeva.ttf" as="font" type="font/ttf" crossorigin>
+    <script>
+        // AMS Vasudeva is a legacy (non-Unicode) font: show its "d devapaUjaa" only once it has loaded,
+        // otherwise fall back to the real Unicode title
+        (function () {
+            var d = document.documentElement, done = function (ok) { d.classList.remove('mrf-wait'); d.classList.add(ok ? 'mrf-ok' : 'mrf-no'); };
+            d.classList.add('mrf-wait');
+            if (!document.fonts || !document.fonts.load) return done(false);
+            var t = setTimeout(function () { done(false); }, 4000);
+            document.fonts.load('40px "AMS Vasudeva"').then(function (f) { clearTimeout(t); done(f.length > 0); }, function () { clearTimeout(t); done(false); });
+        })();
+    </script>
     <link rel="icon" type="image/png" href="images/logo.png">
 </head>
 <body class="mt-home ds-home"><!-- add "no-pandit" here to hide every Pandit Ji link -->
@@ -95,7 +108,7 @@
                 <div class="ds-intro">
                     <div class="ds-intro-copy" id="dsIntroCopy">
                         <p class="ds-shloka" lang="hi">॥ श्री गणेशाय नमः ॥</p>
-                        <h1 class="ds-title"><span lang="mr">द देवपूजा</span><small>The DevPooja · pooja of the Dev</small></h1>
+                        <h1 class="ds-title"><span class="ds-brand-uni" lang="mr">द देवपूजा</span><span class="ds-brand-mr" aria-hidden="true">d devapaUjaa</span><small>The DevPooja · pooja of the Dev</small></h1>
                     </div>
 
                     <button type="button" class="ds-dev" id="dsDev" aria-label="Shri Ganesh ji: tap for a blessing">
@@ -424,21 +437,17 @@
         <span class="pandit-label">Pandit Ji</span>
     </a>
 
-    <!-- Page Transition Loader -->
-    <div class="page-loader" id="pageLoader">
-        <span class="loader-om">🕉</span>
-        <p class="loader-text">One moment...</p>
-        <div class="loader-dots">
-            <span></span><span></span><span></span>
-        </div>
+    <!-- Page transition: the Swastika starts drawing here and finishes on the Pandit page -->
+    <div class="sw-loader sw-standby" id="pageLoader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <p class="sw-text">Preparing Pandit Ji's page<span lang="mr">शुभं भवतु</span></p>
+        <div class="sw-pct">0%</div>
     </div>
+    <script src="js/swastika-loader.js"></script>
 
     <script>
         document.getElementById('panditBtn').addEventListener('click', function(e) {
             e.preventDefault();
-            var dest = this.href;
-            document.getElementById('pageLoader').classList.add('active');
-            setTimeout(function() { window.location.href = dest; }, 650);
+            SwastikaLoader.lead(document.getElementById('pageLoader'), this.href);
         });
     </script>
 </body>
