@@ -138,14 +138,6 @@ body.ds-home { --ds-head: 68px; }
     text-align: center;
 }
 .ds-intro-copy { position: relative; z-index: 2; }
-.ds-shloka {
-    margin: 0 0 6px;
-    font-family: var(--mt-deva);
-    font-weight: 600;
-    font-size: 15px;
-    letter-spacing: .12em;
-    color: #E8C268;
-}
 .ds-title { margin: 0; line-height: 1.05; }
 .ds-title span {
     display: block;
@@ -163,6 +155,13 @@ body.ds-home { --ds-head: 68px; }
     font-family: 'AMS Vasudeva';
     src: url('../fonts/ams-vasudeva.ttf') format('truetype');
     font-display: block;
+    /* The font's Windows metrics (usWinAscent 1314 / usWinDescent 1957) differ from its
+       hhea metrics (750 / 250). Chrome/Edge on Windows use the Win values, which pushed the
+       glyph tops outside the gradient box and cut off the headline. Pin the metrics so
+       every OS lays it out the same way. */
+    ascent-override: 75%;
+    descent-override: 25%;
+    line-gap-override: 0%;
 }
 .ds-title .ds-brand-mr {
     font-family: 'AMS Vasudeva', var(--mt-deva);
@@ -613,9 +612,28 @@ img.ds-plate {
 .ds-deco--pooja .d-cow { bottom: 6vh; width: clamp(110px, 20vw, 330px); }
 .ds-deco--pooja .d-cow.d-l { left: 1.5%; }
 .ds-deco--pooja .d-cow.d-r { right: 1.5%; }
-.ds-deco--pooja .d-peacock { top: calc(var(--ds-head) + 110px); width: clamp(80px, 11vw, 190px); }
+.ds-deco--pooja { --pw: clamp(80px, 11vw, 190px); }
+.ds-deco--pooja .d-peacock { top: calc(var(--ds-head) + 110px); width: var(--pw); }
 .ds-deco--pooja .d-peacock.d-l { left: 2.5%; }
 .ds-deco--pooja .d-peacock.d-r { right: 2.5%; }
+/* sandstone pillar under each peacock chhatri, so it stands on the ground instead of floating.
+   The chhatri base spans 38%-89% of the peacock image width (mirrored on the right). */
+.ds-deco--pooja .d-stambh {
+    position: absolute;
+    top: calc(var(--ds-head) + 110px + var(--pw) * 1.098);
+    bottom: calc(clamp(34px, 6.5vh, 64px) - 6px);
+    width: calc(var(--pw) * .44);
+    filter: saturate(.85);
+    background:
+        linear-gradient(180deg, #E9C887, #B98A45) top / 100% 8px no-repeat,                 /* capital */
+        linear-gradient(180deg, #D9AE68, #A87A3A) center 8px / 84% 6px no-repeat,          /* moulding */
+        linear-gradient(180deg, #E9C887, #B98A45) bottom / 100% 12px no-repeat,            /* plinth */
+        linear-gradient(180deg, #D9AE68, #A87A3A) center calc(100% - 12px) / 84% 7px no-repeat,
+        repeating-linear-gradient(90deg, rgba(120, 80, 30, .16) 0 2px, transparent 2px 9px) center / 64% 100% no-repeat, /* fluting */
+        linear-gradient(90deg, #B5853F, #F1D69E 42%, #DDB572 62%, #A97B3B) center / 64% 100% no-repeat; /* shaft */
+}
+.ds-deco--pooja .d-stambh.d-l { left: calc(2.5% + var(--pw) * .415); }
+.ds-deco--pooja .d-stambh.d-r { right: calc(2.5% + var(--pw) * .415); }
 .d-border {
     position: absolute;
     left: 0;
@@ -653,7 +671,7 @@ body.ds-home .mt-toran--flip {
     .ds-deco--pooja .d-palm.d-l { left: -14%; }
     .ds-deco--pooja .d-palm.d-r { right: -14%; }
     .ds-deco--pooja .d-cow { width: 27vw; bottom: 5vh; }
-    .ds-deco--pooja .d-peacock { display: none; }
+    .ds-deco--pooja .d-peacock, .ds-deco--pooja .d-stambh { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .d-palm, .d-eleph, .d-cow { animation: none; }
