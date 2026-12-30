@@ -61,6 +61,9 @@ body {
     width: 90px;
     object-fit: contain;
     border-radius: 50%;
+    padding: 4px;
+    background: #F2F8F4;
+    box-shadow: 0 0 0 2px #C9A24D;   /* gold ring, same as the homepage logo */
 }
 
 .nav-menu {
