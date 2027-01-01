@@ -174,7 +174,7 @@
         return {
             row: i + 2, id: r[0] || '', date: r[1] || '', customerName: r[2] || '', phone: String(r[3] || ''), email: r[4] || '',
             address: r[5] || '', items: r[6] || '', total: parseFloat(r[7]) || 0, paymentMethod: r[8] || '', paymentId: r[9] || '',
-            status: r[10] || 'Pending', awb: r[11] || '', shippingStatus: r[12] || '', trackingUrl: r[14] || ''
+            status: r[10] || 'Pending', awb: r[11] || '', shippingStatus: r[12] || '', shippingNote: r[13] || '', trackingUrl: r[14] || ''
         };
     }
     async function loadOrders(force) {
@@ -419,7 +419,7 @@
             <div class="card card-o" data-order="${esc(o.id)}">
                 <div class="card-main">
                     <div class="card-title"><span class="name">${esc(o.customerName)}</span><span class="badge badge-${STATUS_BADGE[o.status] || 'muted'}">${esc(o.status)}</span></div>
-                    <div class="card-meta"><span>${fmtDate(o.date, true)}</span><span>· ${esc(o.id)}</span><span>· ${itemCount(o)} item${itemCount(o) === 1 ? '' : 's'}</span>${o.awb ? `<span>· AWB ${esc(o.awb)}</span>` : ''}</div>
+                    <div class="card-meta"><span>${fmtDate(o.date, true)}</span><span>· ${esc(o.id)}</span><span>· ${itemCount(o)} item${itemCount(o) === 1 ? '' : 's'}</span>${o.awb ? `<span>· AWB ${esc(o.awb)}</span>` : ''}${/^failed/i.test(o.shippingStatus) ? '<span class="badge badge-bad">Delhivery failed</span>' : ''}</div>
                 </div>
                 <div class="o-total"><span class="price">${rupee(o.total)}</span><span class="badge ${o.paymentMethod === 'Online' ? 'badge-ok' : 'badge-muted'}">${o.paymentMethod === 'Online' ? 'Paid online' : 'COD'}</span></div>
                 <div class="card-actions">
@@ -468,10 +468,10 @@
                     <dt>Status</dt><dd>${statusSelect(o) || `<span class="badge badge-${STATUS_BADGE[o.status] || 'muted'}">${esc(o.status)}</span>`}</dd>
                     <dt>Payment</dt><dd>${o.paymentMethod === 'Online' ? 'Paid online' : 'Cash on delivery'}${o.paymentId ? ` · <code>${esc(o.paymentId)}</code>` : ''}</dd>
                     <dt>Total</dt><dd class="price">${rupee(o.total)}</dd>
-                    ${o.awb ? `<dt>Delhivery</dt><dd>${esc(o.awb)}${o.shippingStatus ? ' · ' + esc(o.shippingStatus) : ''}${o.trackingUrl ? ` · <a href="${esc(o.trackingUrl)}" target="_blank" rel="noopener">Track</a>` : ''}</dd>` : ''}
                 </dl>
             </div>
-            <div class="step">
+            ${shipmentBlock(o)}
+            <div class="step o-customer">
                 <h3>Customer</h3>
                 <dl class="kv">
                     <dt>Name</dt><dd>${esc(o.customerName)}</dd>
@@ -489,6 +489,58 @@
                 <ul class="items">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
             </div>`;
         $('#orderSheet').hidden = false;
+        const copyBtn = $('#copyDlvReport');
+        if (copyBtn) copyBtn.onclick = () => copyText(delhiveryReport(o), 'Report copied, no customer details included');
+        const hide = $('#hideCustomer');
+        if (hide) hide.onchange = () => $('#orderBody').classList.toggle('o-private', hide.checked);
+    }
+
+    // Delhivery booking result for one order (columns L-O of the Orders sheet)
+    function shipmentBlock(o) {
+        const st = String(o.shippingStatus || '');
+        const failed = /^failed/i.test(st);
+        let badge;
+        if (o.awb) badge = `<span class="badge badge-ok">${esc(st || 'Booked')}</span>`;
+        else if (failed) badge = '<span class="badge badge-bad">Failed: Delhivery did not accept this shipment</span>';
+        else if (st) badge = `<span class="badge badge-muted">${esc(st)}</span>`;
+        else badge = `<span class="badge badge-muted">Not sent to Delhivery${o.paymentMethod === 'Online' ? ' (book it from the sheet menu)' : ''}</span>`;
+        const note = o.shippingNote
+            ? `<div class="dlv-note"><div class="dlv-note-h">Delhivery's reply</div><pre>${esc(o.shippingNote)}</pre></div>`
+            : (failed && o.shippingNote === undefined ? '<p class="muted small">Update Admin.gs in Apps Script to see Delhivery\'s reason here.</p>' : '');
+        return `
+            <div class="step">
+                <h3>Delhivery shipment</h3>
+                <dl class="kv">
+                    <dt>Status</dt><dd>${badge}</dd>
+                    ${o.awb ? `<dt>AWB</dt><dd><code>${esc(o.awb)}</code>${o.trackingUrl ? ` · <a href="${esc(o.trackingUrl)}" target="_blank" rel="noopener">Track</a>` : ''}</dd>` : ''}
+                </dl>
+                ${note}
+                ${st || o.awb ? `<div class="actions-row">
+                    <button type="button" class="btn btn-ghost btn-sm" id="copyDlvReport">Copy report for Delhivery</button>
+                    <label class="check-inline"><input type="checkbox" id="hideCustomer"> Hide customer details (for screenshots)</label>
+                </div>` : ''}
+            </div>`;
+    }
+    // Plain-text report with NO customer name, phone, email or address
+    function delhiveryReport(o) {
+        return [
+            'DevPooja · Delhivery shipment report',
+            'Order ID: ' + o.id,
+            'Order time: ' + new Date(o.date).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST',
+            'Payment: ' + (o.paymentMethod === 'Online' ? 'Prepaid' : 'COD') + ' · Amount: ₹' + o.total,
+            'Pickup location: Thedevpooja',
+            'Booking status: ' + (o.shippingStatus || 'Not sent'),
+            o.awb ? 'AWB: ' + o.awb : '',
+            o.shippingNote ? 'Delhivery response: ' + o.shippingNote : ''
+        ].filter(Boolean).join('\n');
+    }
+    async function copyText(text, okMsg) {
+        try { await navigator.clipboard.writeText(text); }
+        catch (e) {
+            const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+            document.execCommand('copy'); t.remove();
+        }
+        toast(okMsg);
     }
 
     // ── customers (from orders) ────────────────────────────────────────

@@ -113,6 +113,7 @@ function listOrders() {
       status: String(r[10] || 'Pending'),
       awb: String(r[11] || ''),
       shippingStatus: String(r[12] || ''),
+      shippingNote: String(r[13] || ''),
       trackingUrl: String(r[14] || '')
     };
   }).filter(function (o) { return o.id; }).reverse();
