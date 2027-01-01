@@ -152,6 +152,7 @@
     function normProduct(p) {
         return Object.assign({ image2: '', image3: '', image4: '', image5: '', variant_group: '', variant_label: '', description: '' }, p, {
             price: Number(p.price) || 0,
+            mrp: Number(p.mrp) || 0,
             quantity: parseInt(p.quantity, 10) || 0,
             featured: p.featured === true || String(p.featured).toUpperCase() === 'TRUE',
             features: Array.isArray(p.features) ? p.features : String(p.features || '').split('|').map((f) => f.trim()).filter(Boolean)
@@ -334,7 +335,7 @@
                     <div class="card-title"><span class="name">${esc(p.name)}</span>${p.variant_label ? `<span class="badge badge-muted">${esc(p.variant_label)}</span>` : ''}${p.featured ? '<span class="badge badge-gold">★ Homepage</span>' : ''}</div>
                     <div class="card-meta"><span>${esc(catName(p.category))}</span>${p.variant_group ? `<span>· ${variantCount(p.variant_group)} sizes</span>` : ''}</div>
                 </div>
-                <div class="price">${rupee(p.price)}</div>
+                <div class="price">${rupee(p.price)}${p.mrp > p.price ? `<s class="muted small"> ${rupee(p.mrp)}</s>` : ''}</div>
                 <div class="stock-cell">${qtyHtml(p)}${stockBadge}</div>
                 <div class="card-actions">
                     <span class="spacer"></span>
@@ -351,7 +352,7 @@
 
     function productPayload(p) {
         return {
-            name: p.name, category: p.category, price: p.price, quantity: p.quantity, description: p.description,
+            name: p.name, category: p.category, price: p.price, mrp: p.mrp || '', quantity: p.quantity, description: p.description,
             features: p.features, image: p.image, featured: p.featured,
             image2: p.image2 || '', image3: p.image3 || '', image4: p.image4 || '', image5: p.image5 || '',
             variant_group: p.variant_group || '', variant_label: p.variant_label || ''
@@ -678,6 +679,7 @@
             name: $('#fName').value.trim(),
             category: getCategory(),
             price: $('#fPrice').value,
+            mrp: $('#fMrp').value,
             quantity: $('#fQty').value,
             featured: $('#fFeatured').checked,
             description: $('#fDesc').value.trim(),
@@ -691,6 +693,7 @@
         $('#fName').value = d.name || '';
         setCategory(d.category || '');
         $('#fPrice').value = d.price != null ? d.price : '';
+        $('#fMrp').value = d.mrp ? d.mrp : '';
         $('#fQty').value = d.quantity != null && d.quantity !== '' ? d.quantity : 10;
         $('#fFeatured').checked = !!d.featured;
         $('#fDesc').value = d.description || '';
@@ -719,7 +722,7 @@
             const group = product.variant_group;
             fillForm({
                 name: product.name, category: product.category,
-                price: product.price, quantity: mode === 'size' ? 10 : product.quantity, featured: mode === 'size' ? false : product.featured,
+                price: product.price, mrp: product.mrp, quantity: mode === 'size' ? 10 : product.quantity, featured: mode === 'size' ? false : product.featured,
                 description: product.description, tags: product.features,
                 hasVariant: mode === 'size' || !!group,
                 variantOf: mode === 'size' ? (group ? 'g:' + group : 'p:' + product.id) : (group ? 'g:' + group : ''),
@@ -749,6 +752,7 @@
         bad($('#fName'), !d.name);
         $('#fCategory').classList.toggle('is-invalid', !d.category); if (!d.category && !first) first = $('#fCategory');
         bad($('#fPrice'), d.price === '' || Number(d.price) < 0);
+        bad($('#fMrp'), d.mrp !== '' && Number(d.mrp) > 0 && Number(d.mrp) < Number(d.price));
         bad($('#fQty'), d.quantity === '' || Number(d.quantity) < 0 || !Number.isInteger(Number(d.quantity)));
         if (d.hasVariant) {
             bad($('#fVariantOf'), !d.variantOf);
@@ -790,7 +794,7 @@
             }
 
             const product = {
-                name: d.name, category: d.category, price: Number(d.price), quantity: parseInt(d.quantity, 10),
+                name: d.name, category: d.category, price: Number(d.price), mrp: Number(d.mrp) || 0, quantity: parseInt(d.quantity, 10),
                 description: d.description, features: d.tags, featured: d.featured,
                 image: urls[0] || '', image2: urls[1] || '', image3: urls[2] || '', image4: urls[3] || '', image5: urls[4] || '',
                 variant_group: group, variant_label: label

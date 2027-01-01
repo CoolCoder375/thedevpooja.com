@@ -471,6 +471,7 @@
                                 <div class="product-features">
                                     ${product.features.map((feature) => `<span class="feature-tag">${feature}</span>`).join("")}
                                 </div>
+                                <div class="product-price">${priceHTML(product)}</div>
                             </div>
                         </div>`;
               })
@@ -487,7 +488,7 @@
                             <div class="mobile-product-info">
                                 <h3 style="cursor: pointer;" onclick="window.location.href='product-detail.html?id=${product.id}'">${product.name}</h3>
                                 <p>${product.description}</p>
-                                <div class="product-price">₹${product.price}</div>
+                                <div class="product-price">${priceHTML(product)}</div>
                                 <div class="product-actions">
                                     <div class="quantity-selector">
                                         <button class="qty-btn qty-minus" onclick="decrementQty(${product.id}, 'mobile')" aria-label="Decrease quantity">-</button>

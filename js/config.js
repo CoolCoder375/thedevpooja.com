@@ -14,7 +14,7 @@ const SHEETS_CONFIG = {
 
     // Data range (Sheet name and columns)
     // A=ID … M=Image 5, N=Variant Group, O=Variant Label (variants added from the demo)
-    range: 'Products!A2:O',
+    range: 'Products!A2:P',
 
     // Apps Script Web App URL (for writing products from admin panel)
     // IMPORTANT: Deploy your Apps Script first, then paste the URL here

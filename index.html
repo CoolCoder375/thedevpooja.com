@@ -337,6 +337,11 @@
             'coconuts': 'Shrifal · Coconuts'
         };
 
+        function mtPrice(product) {
+            const mrp = getProductMrp(product);
+            return (mrp ? '<s class="price-mrp">' + formatRupee(mrp) + '</s> ' : '') + formatRupee(product.price);
+        }
+
         function renderMangalCard(product) {
             const qty = parseInt(product.quantity) || 0;
             const isOut = qty === 0;
@@ -348,8 +353,8 @@
                 ? '<div class="stock-badge out-of-stock">Out of Stock</div>'
                 : (isLow ? '<div class="stock-badge low-stock">Only ' + qty + ' left!</div>' : '');
             const cta = isOut
-                ? '<button type="button" class="mt-card-cta" disabled><b>OUT OF STOCK</b><span>₹' + mtEscape(product.price) + '</span></button>'
-                : '<button type="button" class="mt-card-cta" onclick="addToCart(' + Number(product.id) + ')"><b>ADD TO CART</b><span>₹' + mtEscape(product.price) + '</span></button>';
+                ? '<button type="button" class="mt-card-cta" disabled><b>OUT OF STOCK</b><span>' + mtPrice(product) + '</span></button>'
+                : '<button type="button" class="mt-card-cta" onclick="addToCart(' + Number(product.id) + ')"><b>ADD TO CART</b><span>' + mtPrice(product) + '</span></button>';
             return '' +
                 '<article class="mt-card' + (isOut ? ' out-of-stock' : '') + '" data-category="' + mtEscape(product.category) + '">' +
                     badge +

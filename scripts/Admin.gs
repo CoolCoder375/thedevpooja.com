@@ -86,7 +86,8 @@ function listProducts() {
       image4: String(r[COLUMNS.IMAGE4] || ''),
       image5: String(r[COLUMNS.IMAGE5] || ''),
       variant_group: String(r[COLUMNS.VARIANT_GROUP] || ''),
-      variant_label: String(r[COLUMNS.VARIANT_LABEL] || '')
+      variant_label: String(r[COLUMNS.VARIANT_LABEL] || ''),
+      mrp: Number(r[COLUMNS.MRP]) || 0
     };
   });
 }

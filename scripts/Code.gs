@@ -22,7 +22,8 @@ const COLUMNS = {
   IMAGE4: 11,     // Column L (optional additional image)
   IMAGE5: 12,     // Column M (optional additional image)
   VARIANT_GROUP: 13, // Column N (optional: same value for all sizes of one product)
-  VARIANT_LABEL: 14  // Column O (optional: e.g. 250g, Large)
+  VARIANT_LABEL: 14, // Column O (optional: e.g. 250g, Large)
+  MRP: 15            // Column P (optional: MRP, shown struck out when higher than Price)
 };
 
 /**
@@ -145,7 +146,8 @@ function addProduct(productData) {
     productData.image4 || '',        // Additional Image 4 (optional)
     productData.image5 || '',        // Additional Image 5 (optional)
     productData.variant_group || '', // Variant group (optional)
-    productData.variant_label || ''  // Variant label (optional)
+    productData.variant_label || '', // Variant label (optional)
+    Number(productData.mrp) > 0 ? Number(productData.mrp) : ''  // MRP (optional)
   ];
 
   // Append row to sheet
@@ -207,7 +209,8 @@ function updateProduct(productId, productData) {
     productData.image4 || '',        // Additional Image 4 (optional)
     productData.image5 || '',        // Additional Image 5 (optional)
     productData.variant_group || '', // Variant group (optional)
-    productData.variant_label || ''  // Variant label (optional)
+    productData.variant_label || '', // Variant label (optional)
+    Number(productData.mrp) > 0 ? Number(productData.mrp) : ''  // MRP (optional)
   ];
 
   // Write updated data to the row

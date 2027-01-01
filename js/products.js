@@ -101,12 +101,39 @@ function extractCategories(productsData) {
 }
 
 /**
+ * MRP / offered price. `price` is what the customer pays; `mrp` (sheet column P) is optional.
+ * The MRP is only shown when it is higher than the price.
+ */
+function getProductMrp(product) {
+    const mrp = parseFloat(product && product.mrp) || 0;
+    const price = parseFloat(product && product.price) || 0;
+    return mrp > price ? mrp : 0;
+}
+function getDiscountPercent(product) {
+    const mrp = getProductMrp(product);
+    return mrp ? Math.round((mrp - product.price) / mrp * 100) : 0;
+}
+function formatRupee(n) {
+    return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+/** "₹299 ₹399 25% off" markup; falls back to just the price when there is no discount. */
+function priceHTML(product) {
+    const mrp = getProductMrp(product);
+    let html = `<span class="price-now">${formatRupee(product.price)}</span>`;
+    if (mrp) {
+        html += ` <s class="price-mrp" aria-label="MRP ${formatRupee(mrp)}">${formatRupee(mrp)}</s>` +
+                ` <span class="price-off">${getDiscountPercent(product)}% off</span>`;
+    }
+    return html;
+}
+
+/**
  * Parse Google Sheets API response data into product objects
  * @param {Object} response - Response from Google Sheets API
  * @returns {Array} Array of product objects
  */
 function parseSheetData(response) {
-    const headers = ['id', 'name', 'category', 'price', 'image', 'description', 'features', 'quantity', 'featured', 'image2', 'image3', 'image4', 'image5', 'variant_group', 'variant_label'];
+    const headers = ['id', 'name', 'category', 'price', 'image', 'description', 'features', 'quantity', 'featured', 'image2', 'image3', 'image4', 'image5', 'variant_group', 'variant_label', 'mrp'];
 
     return response.values.map((row, index) => {
         const product = {};
@@ -152,7 +179,7 @@ function parseSheetData(response) {
                 product[header] = parseInt(value) || (index + 1);
             } else if (header === 'quantity') {
                 product[header] = parseInt(value) || 0;
-            } else if (header === 'price') {
+            } else if (header === 'price' || header === 'mrp') {
                 product[header] = parseFloat(value) || 0;
             } else if (header === 'features') {
                 // Parse pipe-separated features
@@ -438,7 +465,7 @@ function renderFeaturedProductCard(product) {
                 <div class="product-info">
                     <h3 style="cursor: pointer;" onclick="window.location.href='${window.location.pathname.includes('/pages/') ? '' : 'pages/'}product-detail.html?id=${product.id}'">${product.name}</h3>
                     <p>${product.description}</p>
-                    <div class="product-price">₹${product.price}</div>
+                    <div class="product-price">${priceHTML(product)}</div>
                     ${addToCartBtn}
                 </div>
             </div>
@@ -484,7 +511,7 @@ function renderProductCard(product) {
                 <div class="product-info">
                     <h3 style="cursor: pointer;" onclick="window.location.href='${window.location.pathname.includes('/pages/') ? '' : 'pages/'}product-detail.html?id=${product.id}'">${product.name}</h3>
                     <p>${product.description}</p>
-                    <div class="product-price">₹${product.price}</div>
+                    <div class="product-price">${priceHTML(product)}</div>
                     <div class="product-actions">
                         ${quantitySelector}
                         ${addToCartBtn}

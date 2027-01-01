@@ -186,8 +186,12 @@
                     </div>
                     <div class="row-2">
                         <label class="field">
-                            <span>Price (₹) *</span>
+                            <span>Offer price (₹) * <small class="muted">what the customer pays</small></span>
                             <input type="number" id="fPrice" class="input" required min="0" step="0.01" inputmode="decimal" placeholder="0">
+                        </label>
+                        <label class="field">
+                            <span>MRP (₹) <small class="muted">optional, shown struck out</small></span>
+                            <input type="number" id="fMrp" class="input" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 499">
                         </label>
                         <div class="field">
                             <span>Stock *</span>

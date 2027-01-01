@@ -165,7 +165,7 @@ function populateProductDetails(product) {
     document.getElementById('productCategory').innerHTML = `<span class="category-badge">${categoryName}</span>`;
 
     // Price
-    document.getElementById('productPrice').textContent = `₹${product.price}`;
+    document.getElementById('productPrice').innerHTML = priceHTML(product);
 
     // Description
     document.getElementById('productDescription').textContent = product.description || 'No description available.';
@@ -366,7 +366,7 @@ function renderRelatedProductCard(product) {
                 </div>
                 <div class="product-info">
                     <h3>${product.name}</h3>
-                    <div class="product-price">₹${product.price}</div>
+                    <div class="product-price">${priceHTML(product)}</div>
                     <button class="btn btn-small btn-view-details">View Details</button>
                 </div>
             </div>
